@@ -5,6 +5,9 @@
 #include <cmath>
 #include <limits>
 #include <cstdlib>
+#include <algorithm>
+#include <cctype>
+#include <unordered_map>
 using namespace std;
 const double C0=299792458.0;
 const double ETA=376.730313;
@@ -24,6 +27,7 @@ double a,b,f;
 int M,N;
 vector<Mode> ms;
 vector<double> X,Y;
+unordered_map<long long,int> pos;
 void flush(){
     cin.clear();
     cin.ignore(numeric_limits<streamsize>::max(),'\n');
@@ -303,6 +307,108 @@ void partC(){
     cout<<"Check: propagating modes form a prefix of the sorted list -> "<<(pf?"OK":"FAILED")<<"\n";
     cout<<"Check: vp*vg = c^2 for every propagating mode -> "<<(pv?"OK":"FAILED")<<"\n";
 }
+long long key(MT t,int m,int n){
+    return (t==MT::TE?0LL:1LL)*1000000000000LL+m*1000000LL+n;
+}
+bool dig(string s){
+    if(s.empty()||s.size()>5)return false;
+    for(int i=0;i<(int)s.size();++i)if(!isdigit(s[i]))return false;
+    return true;
+}
+bool parse(string s,MT&t,int&m,int&n){
+    string u;
+    for(int i=0;i<(int)s.size();++i)if(s[i]!='('&&s[i]!=')')u+=toupper(s[i]);
+    if(u.size()<4)return false;
+    string p=u.substr(0,2),r=u.substr(2);
+    if(p=="TE")t=MT::TE;
+    else if(p=="TM")t=MT::TM;
+    else return false;
+    size_t c=r.find(',');
+    if(c==string::npos){
+        if(r.size()!=2||!dig(r))return false;
+        m=r[0]-'0';
+        n=r[1]-'0';
+        return true;
+    }
+    string x=r.substr(0,c),y=r.substr(c+1);
+    if(!dig(x)||!dig(y))return false;
+    m=stoi(x);
+    n=stoi(y);
+    return true;
+}
+void row(int i){
+    Mode&x=ms[i];
+    cout<<"  "<<setw(9)<<left<<x.lb<<right<<" fc = "<<setprecision(3)<<setw(8)<<x.fc*1e-9<<" GHz  "<<setw(11)<<left<<sts(x.st)<<right;
+    if(x.st==ST::PROP){
+        cout<<"  beta = "<<setprecision(2)<<x.beta<<" rad/m, lambda_g = "<<x.lg*1e3<<" mm, vp = "<<setprecision(4)<<x.vp*1e-8<<"e8, vg = "<<x.vg*1e-8<<"e8 m/s, ";
+        cout<<(x.t==MT::TE?"Z_TE = ":"Z_TM = ")<<setprecision(1)<<x.z<<" ohm";
+    }
+    if(x.st==ST::EVAN)cout<<"  alpha = "<<setprecision(3)<<x.alpha<<" Np/m";
+    cout<<"\n";
+}
+void findMode(){
+    cout<<"Enter mode (TE10, TM11, or TE1,10 when an index is above 9): ";
+    string s;
+    if(!(cin>>s))exit(0);
+    MT t;
+    int m,n;
+    if(!parse(s,t,m,n)){
+        cout<<"Could not read \""<<s<<"\", use a format like TE10, TM21 or TM1,12\n";
+        return;
+    }
+    string l=lbl(t,m,n);
+    if(pos.count(key(t,m,n))){
+        cout<<"Found (hash lookup, O(1) average):\n";
+        row(pos[key(t,m,n)]);
+        return;
+    }
+    if(t==MT::TE&&m==0&&n==0)cout<<"TE00 does not exist: constant Hz gives no transverse field\n";
+    else if(t==MT::TM&&(m==0||n==0))cout<<l<<" does not exist: TM needs m >= 1 and n >= 1, since sin(0) = 0 makes Ez zero\n";
+    else cout<<l<<" is a valid mode but lies outside the limits m_max = "<<M<<", n_max = "<<N<<"\n";
+}
+void below(){
+    double fr=rd("Enter frequency (GHz): ")*1e9;
+    int k=npr(fr);
+    cout<<"Modes with fc below "<<setprecision(3)<<fr*1e-9<<" GHz (binary search, O(log N)): "<<k<<"\n";
+    if(k==0)cout<<"  none\n";
+    for(int i=0;i<k;++i)row(i);
+}
+void range(){
+    double f1=rd("Enter lower limit f1 (GHz): ")*1e9;
+    double f2=rd("Enter upper limit f2 (GHz): ")*1e9;
+    if(f1>f2)swap(f1,f2);
+    int l=lowb(f1),r=upb(f2);
+    cout<<"Modes with "<<setprecision(3)<<f1*1e-9<<" <= fc <= "<<f2*1e-9<<" GHz (two binary searches, O(log N + k)): "<<r-l<<"\n";
+    if(r==l)cout<<"  none\n";
+    for(int i=l;i<r;++i)row(i);
+}
+void partD(){
+    for(int i=0;i<(int)ms.size();++i)pos[key(ms[i].t,ms[i].m,ms[i].n)]=i;
+    line('=',72);
+    cout<<"PART D: SEARCH AND FILTER\n";
+    line('=',72);
+    cout<<"Status and parameters below are at the operating frequency f = "<<setprecision(3)<<f*1e-9<<" GHz\n";
+    while(true){
+        cout<<"\n1. Search a mode (e.g. TE10, TM11)\n";
+        cout<<"2. Modes with cutoff below a frequency\n";
+        cout<<"3. Modes with cutoff in a range [f1, f2]\n";
+        cout<<"0. Exit\n";
+        cout<<"Choice: ";
+        int ch;
+        if(!(cin>>ch)){
+            if(cin.eof())break;
+            cout<<"Enter 0, 1, 2 or 3\n";
+            flush();
+            continue;
+        }
+        if(ch==0)break;
+        else if(ch==1)findMode();
+        else if(ch==2)below();
+        else if(ch==3)range();
+        else cout<<"Enter 0, 1, 2 or 3\n";
+    }
+    cout<<"\nDone\n";
+}
 int main(){
     cout<<fixed;
     line('=',72);
@@ -316,5 +422,6 @@ int main(){
     partA();
     partB();
     partC();
+    partD();
     return 0;
 }
