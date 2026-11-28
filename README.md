@@ -65,7 +65,7 @@ propagating mode.
 | Query | Method | Cost |
 |---|---|---|
 | A single mode, e.g. TE10 | `unordered_map` keyed on (type, m, n) | O(1) average |
-| Modes with fc below a frequency | binary search | O(log N) |
+| Modes propagating at a frequency (fc below it), with parameters recalculated at that frequency | binary search | O(log N) to find them |
 | Modes with fc in [f1, f2] | lower and upper bound binary search | O(log N + k) |
 
 The map key is (type, m, n) rather than the text label, because a label like "TE110" could mean

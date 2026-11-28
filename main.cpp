@@ -222,17 +222,17 @@ int upb(double x){
 int npr(double fr){
     return lowb(fr*(1-1e-9));
 }
-void prop(){
-    double k=2*PI*f/C0,lam=C0/f;
+void prop(double fq){
+    double k=2*PI*fq/C0,lam=C0/fq;
     for(int i=0;i<(int)ms.size();++i){
         Mode&x=ms[i];
-        if(fabs(f-x.fc)<=1e-9*f){
+        if(fabs(fq-x.fc)<=1e-9*fq){
             x.st=ST::CUT;
             continue;
         }
-        if(x.fc<f){
+        if(x.fc<fq){
             x.st=ST::PROP;
-            x.s=sqrt(1-(x.fc/f)*(x.fc/f));
+            x.s=sqrt(1-(x.fc/fq)*(x.fc/fq));
             x.beta=k*x.s;
             x.lg=lam/x.s;
             x.vp=C0/x.s;
@@ -241,7 +241,7 @@ void prop(){
         }
         else{
             x.st=ST::EVAN;
-            x.alpha=(2*PI*x.fc/C0)*sqrt(1-(f/x.fc)*(f/x.fc));
+            x.alpha=(2*PI*x.fc/C0)*sqrt(1-(fq/x.fc)*(fq/x.fc));
         }
     }
 }
@@ -251,7 +251,7 @@ string sts(ST s){
     return "At cutoff";
 }
 void partC(){
-    prop();
+    prop(f);
     int n=ms.size(),np=npr(f);
     line('=',72);
     cout<<"PART C: PROPAGATION AT f = "<<setprecision(3)<<f*1e-9<<" GHz\n";
@@ -369,9 +369,13 @@ void findMode(){
 void below(){
     double fr=rd("Enter frequency (GHz): ")*1e9;
     int k=npr(fr);
-    cout<<"Modes with fc below "<<setprecision(3)<<fr*1e-9<<" GHz (binary search, O(log N)): "<<k<<"\n";
+    prop(fr);
+    cout<<"Modes with fc below "<<setprecision(3)<<fr*1e-9<<" GHz, i.e. propagating at "<<fr*1e-9<<" GHz (binary search, O(log N)): "<<k<<"\n";
+    cout<<"Parameters recalculated at "<<fr*1e-9<<" GHz:\n";
     if(k==0)cout<<"  none\n";
     for(int i=0;i<k;++i)row(i);
+    for(int i=k;i<(int)ms.size();++i)if(ms[i].st==ST::CUT)cout<<"  "<<ms[i].lb<<" is exactly at cutoff at "<<fr*1e-9<<" GHz\n";
+    prop(f);
 }
 void range(){
     double f1=rd("Enter lower limit f1 (GHz): ")*1e9;
@@ -387,10 +391,10 @@ void partD(){
     line('=',72);
     cout<<"PART D: SEARCH AND FILTER\n";
     line('=',72);
-    cout<<"Status and parameters below are at the operating frequency f = "<<setprecision(3)<<f*1e-9<<" GHz\n";
+    cout<<"Option 1 and 3 show values at the operating frequency f = "<<setprecision(3)<<f*1e-9<<" GHz, option 2 recalculates at the frequency you enter\n";
     while(true){
         cout<<"\n1. Search a mode (e.g. TE10, TM11)\n";
-        cout<<"2. Modes with cutoff below a frequency\n";
+        cout<<"2. Modes propagating at a frequency (fc below it)\n";
         cout<<"3. Modes with cutoff in a range [f1, f2]\n";
         cout<<"0. Exit\n";
         cout<<"Choice: ";
