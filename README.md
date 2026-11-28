@@ -14,6 +14,7 @@ user search the mode list.
 | `main.cpp` | The whole program. Commented section by section (input, Part A, B, C, D). |
 | `tests/*.txt` | Saved inputs for test runs. `tests/README.md` explains each one line by line with expected results. |
 | `sample_output_wr90_10ghz.txt` | Full output of `./wg < tests/wr90_10ghz.txt`, exactly as the program prints it. |
+| `site/` | Front page for presenting: the mode field drawn live, and an in-browser analyser using the same formulas as `main.cpp`. Open `site/index.html`. |
 | `.gitignore` | Keeps the compiled program `wg` out of git. |
 
 ## Build and run

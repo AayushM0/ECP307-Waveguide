@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waveguide analyser: every TE and TM mode of a rectangular guide</title>
+<meta name="description" content="Enter the size of a rectangular waveguide and a frequency to see which TE and TM modes propagate, with their cutoff, phase and group velocity and impedance.">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="slab">
+  <div class="container slab__in">
+    <a class="wordmark" href="#main" aria-label="Waveguide analyser, back to top">Waveguide analyser</a>
+    <nav class="slab__links" aria-label="Sections">
+      <a href="#modes">Modes</a>
+      <a href="#try">Analyser</a>
+      <a href="#build">How it works</a>
+      <a href="#checks">Checks</a>
+    </nav>
+    <a class="btn btn--line btn--s" href="#try">Run it</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <h1 id="hero-h">Which modes fit inside the guide?</h1>
+        <p class="lead">Enter a, b and f to see every mode that propagates.</p>
+        <div class="actions">
+          <a class="btn" href="#try">Try the analyser</a>
+          <a class="btn btn--line" href="#checks">See the checks</a>
+        </div>
+      </div>
+      <figure class="cloud cloud--hero ticks" data-cloud="hero" data-a="22.86" data-b="10.16" data-f="10" data-mode="TE:1:0">
+        <canvas role="img" aria-label="The TE10 electric field travelling along a WR-90 guide at 10 GHz, drawn as points">TE10 field, WR-90, 10 GHz.</canvas>
+        <div class="callout callout--a" data-anchor="field"><span>TE10 cutoff</span><b class="num">6.557<span class="u">&#8239;GHz</span></b></div>
+        <div class="callout callout--b" data-anchor="wall"><span>Guide wavelength</span><b class="num">39.71<span class="u">&#8239;mm</span></b></div>
+        <figcaption><span>WR-90, 22.86 × 10.16&#8239;mm at 10&#8239;GHz. Brightness is the electric field.</span><button class="btn btn--line btn--s" type="button" data-pause>Pause</button></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec sec--modes" id="modes" aria-labelledby="modes-h">
+    <div class="container split">
+      <div class="split__text">
+        <h2 id="modes-h">Watch a mode die below cutoff.</h2>
+        <p class="lead">Pick a mode, then slide f across its cutoff.</p>
+        <fieldset class="modes" data-modes>
+          <legend class="visually-hidden">Mode shown in the guide</legend>
+          <label class="mode" data-key="TE:1:0" data-st="prop"><input type="radio" name="mode" value="TE:1:0"><span class="mode__name">TE10<small class="num">fc 6.557&#8239;GHz</small></span><span class="mode__st">Propagating</span><span class="sw" aria-hidden="true"></span></label>
+          <label class="mode" data-key="TE:2:0" data-st="evan"><input type="radio" name="mode" value="TE:2:0" checked><span class="mode__name">TE20<small class="num">fc 13.114&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
+          <label class="mode" data-key="TE:0:1" data-st="evan"><input type="radio" name="mode" value="TE:0:1"><span class="mode__name">TE01<small class="num">fc 14.754&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
+          <label class="mode" data-key="TE:1:1" data-st="evan"><input type="radio" name="mode" value="TE:1:1"><span class="mode__name">TE11<small class="num">fc 16.145&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
+          <label class="mode" data-key="TM:1:1" data-st="evan"><input type="radio" name="mode" value="TM:1:1"><span class="mode__name">TM11<small class="num">fc 16.145&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
+        </fieldset>
+        <div class="freq">
+          <label for="freq">Frequency</label>
+          <input id="freq" name="freq" type="range" min="4" max="20" step="0.1" value="14" aria-describedby="freq-out">
+          <output id="freq-out" class="num" for="freq">14.0<span class="u">&#8239;GHz</span></output>
+        </div>
+      </div>
+      <figure class="cloud cloud--modes ticks" data-cloud="modes" data-a="22.86" data-b="10.16" data-f="14" data-mode="TE:2:0">
+        <canvas role="img" aria-label="The selected mode’s field along a WR-90 guide">Selected mode, WR-90.</canvas>
+        <figcaption><span role="status" data-modes-cap>TE20 at 14.0&#8239;GHz propagates: one wavelength in the guide is 61.2&#8239;mm.</span><button class="btn btn--line btn--s" type="button" data-pause>Pause</button></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec sec--try" id="try" aria-labelledby="try-h">
+    <div class="container">
+      <div class="headrow">
+        <h2 id="try-h">Try any guide.</h2>
+        <p class="lead">Change one value and every table updates.</p>
+      </div>
+      <div class="bench">
+        <form class="bench__form" data-bench novalidate>
+          <fieldset class="presets">
+            <legend>Start from</legend>
+            <button type="button" class="chip" data-preset="22.86,10.16,10,3,3" aria-pressed="true">WR-90</button>
+            <button type="button" class="chip" data-preset="20,20,10,2,2" aria-pressed="false">Square 20 × 20</button>
+            <button type="button" class="chip" data-preset="30,15,10,2,2" aria-pressed="false">2:1, 30 × 15</button>
+          </fieldset>
+          <div class="fields">
+            <div class="field"><label for="in-a">a, broad side (mm)</label><input id="in-a" name="a" type="number" inputmode="decimal" min="0.1" step="0.01" value="22.86" required></div>
+            <div class="field"><label for="in-b">b, narrow side (mm)</label><input id="in-b" name="b" type="number" inputmode="decimal" min="0.1" step="0.01" value="10.16" required></div>
+            <div class="field"><label for="in-f">f (GHz)</label><input id="in-f" name="f" type="number" inputmode="decimal" min="0.1" step="0.1" value="10" required></div>
+            <div class="field"><label for="in-m">m max</label><input id="in-m" name="m" type="number" inputmode="numeric" min="0" max="12" step="1" value="3" required></div>
+            <div class="field"><label for="in-n">n max</label><input id="in-n" name="n" type="number" inputmode="numeric" min="0" max="12" step="1" value="3" required></div>
+          </div>
+          <p class="bench__err" id="bench-err" aria-live="polite"></p>
+          <div class="find">
+            <label for="in-find">Find a mode</label>
+            <div class="find__row">
+              <input id="in-find" name="find" type="text" autocomplete="off" spellcheck="false" placeholder="TE21">
+              <button class="btn btn--line" type="submit">Find</button>
+            </div>
+            <p class="find__out" aria-live="polite" data-found></p>
+          </div>
+        </form>
+        <div class="bench__out">
+          <figure class="ladderbox ticks">
+            <div data-ladder><svg class="ladder" viewBox="0 0 1000 250" role="img" aria-label="Chart of cutoff frequencies: 1 of 24 modes lie below the operating frequency"><line class="ladder__axis" x1="16" x2="984" y1="196" y2="196"/><line class="ladder__tick" x1="16" x2="16" y1="196" y2="204"/><text class="ladder__t" x="16" y="226" text-anchor="middle">0</text><line class="ladder__tick" x1="204.54190044082807" x2="204.54190044082807" y1="196" y2="204"/><text class="ladder__t" x="204.54190044082807" y="226" text-anchor="middle">10</text><line class="ladder__tick" x1="393.08380088165615" x2="393.08380088165615" y1="196" y2="204"/><text class="ladder__t" x="393.08380088165615" y="226" text-anchor="middle">20</text><line class="ladder__tick" x1="581.6257013224842" x2="581.6257013224842" y1="196" y2="204"/><text class="ladder__t" x="581.6257013224842" y="226" text-anchor="middle">30</text><line class="ladder__tick" x1="770.1676017633123" x2="770.1676017633123" y1="196" y2="204"/><text class="ladder__t" x="770.1676017633123" y="226" text-anchor="middle">40</text><line class="ladder__tick" x1="958.7095022041403" x2="958.7095022041403" y1="196" y2="204"/><text class="ladder__t" x="958.7095022041403" y="226" text-anchor="middle">50</text><circle class="ladder__dot ladder__dot--prop" cx="139.6" cy="176" r="7"/><text class="ladder__l" x="139.6" y="158" text-anchor="middle">TE10</text><circle class="ladder__dot ladder__dot--evan" cx="263.3" cy="176" r="7"/><text class="ladder__l" x="263.3" y="158" text-anchor="middle">TE20</text><circle class="ladder__dot ladder__dot--evan" cx="294.2" cy="176" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="320.4" cy="176" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="320.4" cy="156" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="386.9" cy="176" r="7"/><text class="ladder__l" x="386.9" y="138" text-anchor="middle">TE30</text><circle class="ladder__dot ladder__dot--evan" cx="388.2" cy="176" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="388.2" cy="156" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="479.6" cy="176" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="479.6" cy="156" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="572.3" cy="176" r="7"/><text class="ladder__l" x="572.3" y="138" text-anchor="middle">TE02</text><circle class="ladder__dot ladder__dot--evan" cx="585.9" cy="176" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="585.9" cy="156" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="624.8" cy="176" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="624.8" cy="156" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="684.6" cy="176" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="684.6" cy="156" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="850.5" cy="176" r="7"/><text class="ladder__l" x="850.5" y="138" text-anchor="middle">TE03</text><circle class="ladder__dot ladder__dot--evan" cx="859.6" cy="176" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="859.6" cy="156" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="886.4" cy="176" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="886.4" cy="156" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="929.2" cy="176" r="7"/><circle class="ladder__dot ladder__dot--evan" cx="929.2" cy="156" r="7"/><line class="ladder__f" x1="204.54190044082807" x2="204.54190044082807" y1="18" y2="196"/><text class="ladder__ft" x="212.54190044082807" y="28">f 10.00 GHz</text></svg></div>
+            <figcaption data-summary><strong class="num">1</strong> of <span class="num">24</span> modes propagate at <span class="num">10.00</span>&#8239;GHz. Dominant mode TE10 at 6.557&#8239;GHz.</figcaption>
+          </figure>
+          <div class="switch" data-switch>
+            <div class="tabs" role="tablist" aria-label="Results">
+              <button type="button" role="tab" id="tab-c" aria-controls="pan-c" aria-selected="true">Sorted cutoffs</button>
+              <button type="button" role="tab" id="tab-p" aria-controls="pan-p" aria-selected="false" tabindex="-1">At f</button>
+              <button type="button" role="tab" id="tab-d" aria-controls="pan-d" aria-selected="false" tabindex="-1">Same cutoff</button>
+            </div>
+            <div class="panel" role="tabpanel" id="pan-c" aria-labelledby="tab-c" data-cutoffs><table><thead><tr><th scope="col">#</th><th scope="col">Mode</th><th scope="col" class="r">fc (GHz)</th><th scope="col">At f</th></tr></thead><tbody><tr class="is-prop"><td class="num">1</td><th scope="row">TE10</th><td class="num r">6.557</td><td>Propagating</td></tr><tr><td class="num">2</td><th scope="row">TE20</th><td class="num r">13.114</td><td>Evanescent</td></tr><tr><td class="num">3</td><th scope="row">TE01</th><td class="num r">14.754</td><td>Evanescent</td></tr><tr><td class="num">4</td><th scope="row">TE11</th><td class="num r">16.145</td><td>Evanescent</td></tr><tr><td class="num">5</td><th scope="row">TM11</th><td class="num r">16.145</td><td>Evanescent</td></tr></tbody></table><p class="tablenote">19 more below, in the same order.</p></div>
+            <div class="panel" role="tabpanel" id="pan-p" aria-labelledby="tab-p" data-atf><table><thead><tr><th scope="col">Mode</th><th scope="col" class="r">β (rad/m)</th><th scope="col" class="r">λg (mm)</th><th scope="col" class="r">vp</th><th scope="col" class="r">vg</th><th scope="col" class="r">Z (Ω)</th></tr></thead><tbody><tr><th scope="row">TE10</th><td class="num r">158.24</td><td class="num r">39.71</td><td class="num r">1.324c</td><td class="num r">0.755c</td><td class="num r">499.0 <span class="u">TE</span></td></tr></tbody></table><p class="tablenote">vp × vg = c² in every row.</p></div>
+            <div class="panel" role="tabpanel" id="pan-d" aria-labelledby="tab-d" data-pairs><table><thead><tr><th scope="col" class="r">fc (GHz)</th><th scope="col">Modes with the same cutoff</th></tr></thead><tbody><tr><td class="num r">16.145</td><td>TE11, TM11</td></tr><tr><td class="num r">19.740</td><td>TE21, TM21</td></tr><tr><td class="num r">24.589</td><td>TE31, TM31</td></tr></tbody></table><p class="tablenote">6 more groups.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="sec sec--build" id="build" aria-labelledby="build-h">
+    <div class="container rows">
+      <h2 id="build-h">Sort once, query many times.</h2>
+      <ol class="rows__list">
+        <li><h3>Generate</h3><p>TE needs m or n above zero. TM needs both.</p></li>
+        <li><h3>Sort</h3><p>Hand-written merge sort, O(N log N). Stable, so TE11 stays before TM11.</p></li>
+        <li><h3>Propagate</h3><p>One square root per mode. β, λg, vp, vg and Z follow from it.</p></li>
+        <li><h3>Search</h3><p>A hash map for one mode, binary search for a range.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec sec--checks" id="checks" aria-labelledby="checks-h">
+    <div class="container">
+      <h2 id="checks-h">Checked against known answers.</h2>
+      <table class="checks">
+        <thead><tr><th scope="col">Case</th><th scope="col">Expected</th><th scope="col">Program</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">WR-90, first five</th><td class="num">6.557 to 16.145&#8239;GHz</td><td>Same</td></tr>
+          <tr><th scope="row">WR-90 at 10&#8239;GHz</th><td class="num">TE10 only, β 158.24&#8239;rad/m</td><td>Same</td></tr>
+          <tr><th scope="row">WR-90 at 18&#8239;GHz</th><td class="num">5 modes, ZTE 852&#8239;Ω, ZTM 167&#8239;Ω</td><td>Same</td></tr>
+          <tr><th scope="row">WR-90 at 5&#8239;GHz</th><td class="num">Nothing, α about 89&#8239;Np/m</td><td class="num">88.91&#8239;Np/m</td></tr>
+          <tr><th scope="row">Square, 20 × 20&#8239;mm</th><td class="num">TE10 = TE01 at 7.495&#8239;GHz</td><td>Same</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="run-h">
+    <div class="container band__in">
+      <div class="band__text">
+        <h2 id="run-h">Run it on your own guide.</h2>
+<pre class="cmd"><code>g++ -std=c++17 -O2 main.cpp -o wg
+./wg</code></pre>
+        <a class="btn btn--line" href="#try">Back to the analyser</a>
+      </div>
+      <figure class="output ticks">
+<pre><code>   #       Mode    m    n      fc (GHz)
+   1       TE10    1    0         6.557
+   2       TE20    2    0        13.114
+   3       TE01    0    1        14.754
+   4       TE11    1    1        16.145
+   5       TM11    1    1        16.145
+
+Dominant mode: TE10, fc = 6.557 GHz
+Total propagating modes: 1 of 24</code></pre>
+        <figcaption>./wg &lt; tests/wr90_10ghz.txt</figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<footer class="mast">
+  <div class="container">
+    <p class="mast__word">Waveguide analyser</p>
+    <div class="mast__row">
+      <nav aria-label="Footer">
+        <a href="#modes">Modes</a>
+        <a href="#try">Analyser</a>
+        <a href="#build">How it works</a>
+        <a href="#checks">Checks</a>
+      </nav>
+      <p>ECT 307 Microwave Engineering assignment, IIIT Kota, 2026. By <span class="fill" data-fill="team">team names to add</span>.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="engine.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
