@@ -7,6 +7,15 @@ maximum mode indices. It generates the valid TE and TM modes, finds their cutoff
 sorts them, works out the propagation characteristics at the operating frequency, and lets the
 user search the mode list.
 
+## Files
+
+| File | What it is |
+|---|---|
+| `main.cpp` | The whole program. Commented section by section (input, Part A, B, C, D). |
+| `tests/*.txt` | Saved inputs for test runs. `tests/README.md` explains each one line by line with expected results. |
+| `sample_output_wr90_10ghz.txt` | Full output of `./wg < tests/wr90_10ghz.txt`, exactly as the program prints it. |
+| `.gitignore` | Keeps the compiled program `wg` out of git. |
+
 ## Build and run
 
 ```
@@ -88,4 +97,4 @@ mode, and the propagation parameters of the propagating modes.
 | 25 x 10 mm at 9 GHz | TE10 6.0 GHz, lambda_g = 44.7 mm | 5.996 GHz, 44.67 mm |
 | WR-284 (72.14 x 34.04 mm) | fc,10 = 2.078 GHz | 2.078 GHz |
 
-Test inputs are in `tests/`. `sample_output_wr90_10ghz.txt` is a full run of the first case.
+Test inputs are in `tests/`, explained in `tests/README.md`. `sample_output_wr90_10ghz.txt` is a full run of the first case.

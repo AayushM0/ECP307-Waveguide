@@ -1,3 +1,8 @@
+// ECT307 Microwave Engineering assignment, IIIT Kota
+// Rectangular waveguide propagation analyser
+// Pipeline: input -> Part A (generate modes) -> Part B (cutoff + sort) -> Part C (propagation at f) -> Part D (search menu)
+// Units: SI everywhere inside the program, mm and GHz only at input and output
+// Build: g++ -std=c++17 -O2 main.cpp -o wg
 #include <iostream>
 #include <iomanip>
 #include <vector>
@@ -9,13 +14,20 @@
 #include <cctype>
 #include <unordered_map>
 using namespace std;
+// Physical constants: exact speed of light (m/s), free-space impedance (ohm)
 const double C0=299792458.0;
 const double ETA=376.730313;
 const double PI=acos(-1.0);
+// TOL: two cutoffs closer than 1e3 Hz (1e-6 GHz) count as identical, NEAR: 0.1% relative tolerance for nearly identical
 const double TOL=1e3;
 const double NEAR=1e-3;
+// MT = mode type, ST = status of a mode at the chosen frequency (propagating, evanescent, exactly at cutoff)
 enum class MT{TE,TM};
 enum class ST{PROP,EVAN,CUT};
+// One record per mode
+// t, m, n: type and indices | lb: label like TE10 | fc: cutoff (Hz)
+// s = sqrt(1-(fc/f)^2) | beta (rad/m) | lg = guide wavelength (m) | vp, vg (m/s)
+// z: Z_TE for a TE record, Z_TM for a TM record (only one is stored) | alpha: attenuation (Np/m) below cutoff
 struct Mode{
     MT t;
     int m,n;
@@ -23,15 +35,20 @@ struct Mode{
     double fc,s,beta,lg,vp,vg,z,alpha;
     ST st;
 };
+// a, b in m, f in Hz, M and N are m_max and n_max
+// ms: all mode records | X[m] = (m/a)^2, Y[n] = (n/b)^2 | pos: hash map from (type, m, n) to index in ms
 double a,b,f;
 int M,N;
 vector<Mode> ms;
 vector<double> X,Y;
 unordered_map<long long,int> pos;
+// ---------------- Input and validation ----------------
+// Clear a bad input line so the prompt can be shown again
 void flush(){
     cin.clear();
     cin.ignore(numeric_limits<streamsize>::max(),'\n');
 }
+// Read a positive real number, keep asking until the input is valid
 double rd(string p){
     double x;
     while(true){
@@ -42,6 +59,7 @@ double rd(string p){
         flush();
     }
 }
+// Read a whole number >= 0, keep asking until the input is valid
 int ri(string p){
     int x;
     while(true){
@@ -52,6 +70,7 @@ int ri(string p){
         flush();
     }
 }
+// Read a, b (mm), f (GHz), m_max, n_max and convert to SI, warn if b > a or a = b
 void input(){
     a=rd("Broad dimension a (mm): ")*1e-3;
     b=rd("Narrow dimension b (mm): ")*1e-3;
@@ -66,14 +85,18 @@ void input(){
     if(b>a)cout<<"Warning: b > a, so a is not the broad wall. The dominant mode will be TE01, not TE10\n";
     if(a==b)cout<<"Warning: a = b (square guide), TE10 and TE01 will be degenerate\n";
 }
+// Print a separator line of w copies of c
 void line(char c,int w){
     cout<<string(w,c)<<"\n";
 }
+// ---------------- Part A: mode generation ----------------
+// Mode label: TE10 style, or TE(1,10) when an index is above 9 so the label is never ambiguous
 string lbl(MT t,int m,int n){
     string s=(t==MT::TE?"TE":"TM");
     if(m<10&&n<10)return s+to_string(m)+to_string(n);
     return s+"("+to_string(m)+","+to_string(n)+")";
 }
+// Create a new mode record with all numeric fields set to 0
 Mode mk(MT t,int m,int n){
     Mode x;
     x.t=t;
@@ -84,6 +107,9 @@ Mode mk(MT t,int m,int n){
     x.st=ST::EVAN;
     return x;
 }
+// Precompute (m/a)^2 and (n/b)^2 once, then apply the validity rules
+// TE: m, n >= 0 and not both 0 (cos(0) = 1 keeps the field), TM: m >= 1 and n >= 1 (sin(0) = 0 kills Ez)
+// Each (type, m, n) is pushed once, so duplicates cannot happen
 void gen(){
     X.assign(M+1,0);
     Y.assign(N+1,0);
@@ -97,6 +123,7 @@ void gen(){
         }
     }
 }
+// Generate modes, print the TE and TM lists, and check counts: TE = (M+1)(N+1)-1, TM = M*N
 void partA(){
     gen();
     vector<string> te,tm;
@@ -118,9 +145,13 @@ void partA(){
     bool ok=((int)te.size()==ete&&(int)tm.size()==etm);
     cout<<"Count check: TE = (M+1)(N+1)-1 = "<<ete<<", TM = M*N = "<<etm<<" -> "<<(ok?"OK":"MISMATCH")<<"\n";
 }
+// ---------------- Part B: cutoff frequencies and sorting ----------------
+// fc = (c/2) sqrt((m/a)^2 + (n/b)^2), same for TE and TM with the same m, n
 void cutoff(){
     for(int i=0;i<(int)ms.size();++i)ms[i].fc=C0/2*sqrt(X[ms[i].m]+Y[ms[i].n]);
 }
+// Merge sort on fc over ms[l..r), O(N log N) time, O(N) extra space
+// Taking from the left half when values are equal makes it stable, so TE11 stays before TM11
 void mrg(int l,int r,vector<Mode>&tmp){
     if(r-l<=1)return;
     int md=(l+r)/2;
@@ -135,10 +166,14 @@ void mrg(int l,int r,vector<Mode>&tmp){
     while(j<r)tmp[k++]=ms[j++];
     for(int x=l;x<r;++x)ms[x]=tmp[x];
 }
+// Sort the whole mode list once by fc, with one shared merge buffer
 void msort(){
     vector<Mode> tmp(ms.size());
     mrg(0,ms.size(),tmp);
 }
+// Find degenerate groups in one O(N) pass over the sorted list
+// A group is a run of neighbours whose fc is within the tolerance of the first fc in the run
+// rel = 0: exact groups (absolute TOL), rel > 0: near groups (relative), only kept if not already exact
 vector<vector<int>> groups(double rel,double ab){
     vector<vector<int>> g;
     int n=ms.size(),i=0;
@@ -155,6 +190,7 @@ vector<vector<int>> groups(double rel,double ab){
     }
     return g;
 }
+// Print groups, nr = true also prints each fc so near groups show the small difference
 void showGroups(vector<vector<int>>&g,bool nr){
     if(g.empty())cout<<"  none\n";
     for(int i=0;i<(int)g.size();++i){
@@ -166,6 +202,7 @@ void showGroups(vector<vector<int>>&g,bool nr){
         cout<<"\n";
     }
 }
+// Compute cutoffs, sort, print the sorted table, sort complexity, dominant mode, first five and degenerate groups
 void partB(){
     cutoff();
     msort();
@@ -185,6 +222,7 @@ void partB(){
     cout<<"  Stable: equal fc keep generation order, so TE11 always comes before TM11.\n";
     cout<<"  (std::sort is introsort, O(N log N) but unstable, so it is not used.)\n";
     line('-',72);
+    // Dominant mode is element 0 after sorting, unless element 1 has the same fc (e.g. square guide)
     bool uq=(ms.size()==1||ms[1].fc-ms[0].fc>TOL);
     if(uq)cout<<"Dominant mode: "<<ms[0].lb<<", fc = "<<ms[0].fc*1e-9<<" GHz\n";
     else{
@@ -201,6 +239,8 @@ void partB(){
     cout<<"Nearly degenerate modes, fc within 0.1% of each other:\n";
     showGroups(ng,true);
 }
+// ---------------- Part C: propagation ----------------
+// Binary search: first index with fc >= x (same as std::lower_bound), O(log N)
 int lowb(double x){
     int l=0,r=ms.size();
     while(l<r){
@@ -210,6 +250,7 @@ int lowb(double x){
     }
     return l;
 }
+// Binary search: first index with fc > x (same as std::upper_bound), O(log N)
 int upb(double x){
     int l=0,r=ms.size();
     while(l<r){
@@ -219,9 +260,13 @@ int upb(double x){
     }
     return l;
 }
+// Number of modes that propagate at fr. Sorted list means they are the first ones, so one binary search is enough
 int npr(double fr){
     return lowb(fr*(1-1e-9));
 }
+// Fill status and parameters of every mode at frequency fq
+// fq = fc: at cutoff | fc < fq: propagating, s computed once and everything else derived from it
+// fc > fq: evanescent, s would be imaginary, so only alpha = kc sqrt(1-(f/fc)^2) is computed
 void prop(double fq){
     double k=2*PI*fq/C0,lam=C0/fq;
     for(int i=0;i<(int)ms.size();++i){
@@ -245,11 +290,13 @@ void prop(double fq){
         }
     }
 }
+// Status as text
 string sts(ST s){
     if(s==ST::PROP)return "Propagating";
     if(s==ST::EVAN)return "Evanescent";
     return "At cutoff";
 }
+// Print status of every mode, parameters of propagating modes, count, highest vp, lowest vg and self-checks
 void partC(){
     prop(f);
     int n=ms.size(),np=npr(f);
@@ -301,20 +348,25 @@ void partC(){
         cout<<", vg = "<<scientific<<mn<<fixed<<" m/s = "<<mn/C0<<"c\n";
         cout<<"(Both belong to the propagating mode with the highest fc, since vp = c/s and vg = c*s)\n";
     }
+    // Self-checks: propagating modes are a prefix of the sorted list, and vp*vg = c^2
     bool pf=true,pv=true;
     for(int i=0;i<n;++i)if((i<np)!=(ms[i].st==ST::PROP))pf=false;
     for(int i=0;i<np;++i)if(fabs(ms[i].vp*ms[i].vg/(C0*C0)-1)>1e-9)pv=false;
     cout<<"Check: propagating modes form a prefix of the sorted list -> "<<(pf?"OK":"FAILED")<<"\n";
     cout<<"Check: vp*vg = c^2 for every propagating mode -> "<<(pv?"OK":"FAILED")<<"\n";
 }
+// ---------------- Part D: search and filter ----------------
+// Hash key from (type, m, n), used instead of the text label because TE110 could mean (1,10) or (11,0)
 long long key(MT t,int m,int n){
     return (t==MT::TE?0LL:1LL)*1000000000000LL+m*1000000LL+n;
 }
+// True if s is 1 to 5 digits
 bool dig(string s){
     if(s.empty()||s.size()>5)return false;
     for(int i=0;i<(int)s.size();++i)if(!isdigit(s[i]))return false;
     return true;
 }
+// Read a mode typed by the user: TE10, tm11, TE1,10 or TE(1,10)
 bool parse(string s,MT&t,int&m,int&n){
     string u;
     for(int i=0;i<(int)s.size();++i)if(s[i]!='('&&s[i]!=')')u+=toupper(s[i]);
@@ -336,6 +388,7 @@ bool parse(string s,MT&t,int&m,int&n){
     n=stoi(y);
     return true;
 }
+// Print one mode on one line: label, fc, status, and its parameters or alpha
 void row(int i){
     Mode&x=ms[i];
     cout<<"  "<<setw(9)<<left<<x.lb<<right<<" fc = "<<setprecision(3)<<setw(8)<<x.fc*1e-9<<" GHz  "<<setw(11)<<left<<sts(x.st)<<right;
@@ -346,6 +399,7 @@ void row(int i){
     if(x.st==ST::EVAN)cout<<"  alpha = "<<setprecision(3)<<x.alpha<<" Np/m";
     cout<<"\n";
 }
+// Option 1: exact mode search with the hash map, O(1) average, explains why a mode is missing
 void findMode(){
     cout<<"Enter mode (TE10, TM11, or TE1,10 when an index is above 9): ";
     string s;
@@ -366,6 +420,8 @@ void findMode(){
     else if(t==MT::TM&&(m==0||n==0))cout<<l<<" does not exist: TM needs m >= 1 and n >= 1, since sin(0) = 0 makes Ez zero\n";
     else cout<<l<<" is a valid mode but lies outside the limits m_max = "<<M<<", n_max = "<<N<<"\n";
 }
+// Option 2: modes with fc below a frequency, i.e. propagating there, parameters recalculated at that frequency
+// prop(f) at the end restores the values at the operating frequency
 void below(){
     double fr=rd("Enter frequency (GHz): ")*1e9;
     int k=npr(fr);
@@ -377,6 +433,7 @@ void below(){
     for(int i=k;i<(int)ms.size();++i)if(ms[i].st==ST::CUT)cout<<"  "<<ms[i].lb<<" is exactly at cutoff at "<<fr*1e-9<<" GHz\n";
     prop(f);
 }
+// Option 3: modes with f1 <= fc <= f2 using two binary searches, O(log N + k)
 void range(){
     double f1=rd("Enter lower limit f1 (GHz): ")*1e9;
     double f2=rd("Enter upper limit f2 (GHz): ")*1e9;
@@ -386,6 +443,7 @@ void range(){
     if(r==l)cout<<"  none\n";
     for(int i=l;i<r;++i)row(i);
 }
+// Build the hash map once, then run the search menu until 0 or end of input
 void partD(){
     for(int i=0;i<(int)ms.size();++i)pos[key(ms[i].t,ms[i].m,ms[i].n)]=i;
     line('=',72);
@@ -413,6 +471,7 @@ void partD(){
     }
     cout<<"\nDone\n";
 }
+// ---------------- Main: run the pipeline in order ----------------
 int main(){
     cout<<fixed;
     line('=',72);
