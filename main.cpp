@@ -9,6 +9,8 @@ using namespace std;
 const double C0=299792458.0;
 const double ETA=376.730313;
 const double PI=acos(-1.0);
+const double TOL=1e3;
+const double NEAR=1e-3;
 enum class MT{TE,TM};
 enum class ST{PROP,EVAN,CUT};
 struct Mode{
@@ -112,6 +114,89 @@ void partA(){
     bool ok=((int)te.size()==ete&&(int)tm.size()==etm);
     cout<<"Count check: TE = (M+1)(N+1)-1 = "<<ete<<", TM = M*N = "<<etm<<" -> "<<(ok?"OK":"MISMATCH")<<"\n";
 }
+void cutoff(){
+    for(int i=0;i<(int)ms.size();++i)ms[i].fc=C0/2*sqrt(X[ms[i].m]+Y[ms[i].n]);
+}
+void mrg(int l,int r,vector<Mode>&tmp){
+    if(r-l<=1)return;
+    int md=(l+r)/2;
+    mrg(l,md,tmp);
+    mrg(md,r,tmp);
+    int i=l,j=md,k=l;
+    while(i<md&&j<r){
+        if(ms[j].fc<ms[i].fc)tmp[k++]=ms[j++];
+        else tmp[k++]=ms[i++];
+    }
+    while(i<md)tmp[k++]=ms[i++];
+    while(j<r)tmp[k++]=ms[j++];
+    for(int x=l;x<r;++x)ms[x]=tmp[x];
+}
+void msort(){
+    vector<Mode> tmp(ms.size());
+    mrg(0,ms.size(),tmp);
+}
+vector<vector<int>> groups(double rel,double ab){
+    vector<vector<int>> g;
+    int n=ms.size(),i=0;
+    while(i<n){
+        double tl=max(ab,rel*ms[i].fc);
+        int j=i+1;
+        while(j<n&&ms[j].fc-ms[i].fc<=tl)++j;
+        if(j-i>1&&(rel==0||ms[j-1].fc-ms[i].fc>TOL)){
+            vector<int> v;
+            for(int k=i;k<j;++k)v.push_back(k);
+            g.push_back(v);
+        }
+        i=j;
+    }
+    return g;
+}
+void showGroups(vector<vector<int>>&g,bool nr){
+    if(g.empty())cout<<"  none\n";
+    for(int i=0;i<(int)g.size();++i){
+        cout<<"  fc = "<<setprecision(3)<<ms[g[i][0]].fc*1e-9<<" GHz :";
+        for(int j=0;j<(int)g[i].size();++j){
+            cout<<(j?", ":" ")<<ms[g[i][j]].lb;
+            if(nr)cout<<" ("<<setprecision(4)<<ms[g[i][j]].fc*1e-9<<")";
+        }
+        cout<<"\n";
+    }
+}
+void partB(){
+    cutoff();
+    msort();
+    line('=',72);
+    cout<<"PART B: CUTOFF FREQUENCIES, SORTED ASCENDING\n";
+    line('=',72);
+    cout<<"fc = (c/2) * sqrt((m/a)^2 + (n/b)^2)\n";
+    cout<<setw(4)<<"#"<<setw(11)<<"Mode"<<setw(5)<<"m"<<setw(5)<<"n"<<setw(14)<<"fc (GHz)"<<setw(16)<<"lambda_c (mm)"<<"\n";
+    line('-',55);
+    for(int i=0;i<(int)ms.size();++i){
+        cout<<setw(4)<<i+1<<setw(11)<<ms[i].lb<<setw(5)<<ms[i].m<<setw(5)<<ms[i].n;
+        cout<<setw(14)<<setprecision(3)<<ms[i].fc*1e-9<<setw(16)<<C0/ms[i].fc*1e3<<"\n";
+    }
+    cout<<"\nSorting algorithm: hand-written merge sort on fc\n";
+    cout<<"  Time O(N log N) in best, average and worst case: log N levels of halving,\n";
+    cout<<"  each level merges N records. Extra space O(N) for the merge buffer.\n";
+    cout<<"  Stable: equal fc keep generation order, so TE11 always comes before TM11.\n";
+    cout<<"  (std::sort is introsort, O(N log N) but unstable, so it is not used.)\n";
+    line('-',72);
+    bool uq=(ms.size()==1||ms[1].fc-ms[0].fc>TOL);
+    if(uq)cout<<"Dominant mode: "<<ms[0].lb<<", fc = "<<ms[0].fc*1e-9<<" GHz\n";
+    else{
+        cout<<"No unique dominant mode, lowest cutoff is shared by:";
+        for(int i=0;i<(int)ms.size()&&ms[i].fc-ms[0].fc<=TOL;++i)cout<<" "<<ms[i].lb;
+        cout<<" at fc = "<<ms[0].fc*1e-9<<" GHz\n";
+    }
+    int k=min(5,(int)ms.size());
+    cout<<"\nFirst "<<k<<" modes in ascending order of cutoff:\n";
+    for(int i=0;i<k;++i)cout<<"  "<<i+1<<". "<<setw(9)<<left<<ms[i].lb<<right<<setw(10)<<ms[i].fc*1e-9<<" GHz\n";
+    vector<vector<int>> eg=groups(0,TOL),ng=groups(NEAR,0);
+    cout<<"\nDegenerate modes, identical fc (|diff| <= 1e-6 GHz):\n";
+    showGroups(eg,false);
+    cout<<"Nearly degenerate modes, fc within 0.1% of each other:\n";
+    showGroups(ng,true);
+}
 int main(){
     cout<<fixed;
     line('=',72);
@@ -123,5 +208,6 @@ int main(){
     cout<<"a = "<<a*1e3<<" mm, b = "<<b*1e3<<" mm, f = "<<f*1e-9<<" GHz, m_max = "<<M<<", n_max = "<<N<<"\n";
     cout<<"Air filled, c = 299792458 m/s, eta0 = 376.730 ohm\n";
     partA();
+    partB();
     return 0;
 }
