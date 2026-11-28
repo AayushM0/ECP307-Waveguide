@@ -197,6 +197,112 @@ void partB(){
     cout<<"Nearly degenerate modes, fc within 0.1% of each other:\n";
     showGroups(ng,true);
 }
+int lowb(double x){
+    int l=0,r=ms.size();
+    while(l<r){
+        int md=(l+r)/2;
+        if(ms[md].fc<x)l=md+1;
+        else r=md;
+    }
+    return l;
+}
+int upb(double x){
+    int l=0,r=ms.size();
+    while(l<r){
+        int md=(l+r)/2;
+        if(ms[md].fc<=x)l=md+1;
+        else r=md;
+    }
+    return l;
+}
+int npr(double fr){
+    return lowb(fr*(1-1e-9));
+}
+void prop(){
+    double k=2*PI*f/C0,lam=C0/f;
+    for(int i=0;i<(int)ms.size();++i){
+        Mode&x=ms[i];
+        if(fabs(f-x.fc)<=1e-9*f){
+            x.st=ST::CUT;
+            continue;
+        }
+        if(x.fc<f){
+            x.st=ST::PROP;
+            x.s=sqrt(1-(x.fc/f)*(x.fc/f));
+            x.beta=k*x.s;
+            x.lg=lam/x.s;
+            x.vp=C0/x.s;
+            x.vg=C0*x.s;
+            x.z=(x.t==MT::TE?ETA/x.s:ETA*x.s);
+        }
+        else{
+            x.st=ST::EVAN;
+            x.alpha=(2*PI*x.fc/C0)*sqrt(1-(f/x.fc)*(f/x.fc));
+        }
+    }
+}
+string sts(ST s){
+    if(s==ST::PROP)return "Propagating";
+    if(s==ST::EVAN)return "Evanescent";
+    return "At cutoff";
+}
+void partC(){
+    prop();
+    int n=ms.size(),np=npr(f);
+    line('=',72);
+    cout<<"PART C: PROPAGATION AT f = "<<setprecision(3)<<f*1e-9<<" GHz\n";
+    line('=',72);
+    cout<<"s = sqrt(1-(fc/f)^2), beta = k*s, lambda_g = lambda/s, vp = c/s, vg = c*s\n";
+    cout<<"Z_TE = eta/s, Z_TM = eta*s, below cutoff alpha = kc*sqrt(1-(f/fc)^2)\n";
+    cout<<"k = "<<2*PI*f/C0<<" rad/m, free-space lambda = "<<C0/f*1e3<<" mm\n\n";
+    cout<<"Propagation status:\n";
+    cout<<setw(4)<<"#"<<setw(11)<<"Mode"<<setw(12)<<"fc (GHz)"<<setw(14)<<"Status"<<setw(16)<<"alpha (Np/m)"<<"\n";
+    line('-',57);
+    for(int i=0;i<n;++i){
+        cout<<setw(4)<<i+1<<setw(11)<<ms[i].lb<<setw(12)<<setprecision(3)<<ms[i].fc*1e-9<<setw(14)<<sts(ms[i].st);
+        if(ms[i].st==ST::EVAN)cout<<setw(16)<<ms[i].alpha;
+        else cout<<setw(16)<<"-";
+        cout<<"\n";
+    }
+    cout<<"\nPropagation parameters of propagating modes:\n";
+    cout<<setw(4)<<"#"<<setw(10)<<"Mode"<<setw(10)<<"fc(GHz)"<<setw(10)<<"beta"<<setw(11)<<"lambda_g"<<setw(10)<<"vp"<<setw(10)<<"vg"<<setw(10)<<"Z_TE"<<setw(10)<<"Z_TM"<<"\n";
+    cout<<setw(4)<<""<<setw(10)<<""<<setw(10)<<""<<setw(10)<<"(rad/m)"<<setw(11)<<"(mm)"<<setw(10)<<"(1e8m/s)"<<setw(10)<<"(1e8m/s)"<<setw(10)<<"(ohm)"<<setw(10)<<"(ohm)"<<"\n";
+    line('-',85);
+    if(np==0)cout<<"  none, every mode is below cutoff or at cutoff\n";
+    for(int i=0;i<np;++i){
+        Mode&x=ms[i];
+        cout<<setw(4)<<i+1<<setw(10)<<x.lb<<setw(10)<<setprecision(3)<<x.fc*1e-9<<setw(10)<<setprecision(2)<<x.beta<<setw(11)<<x.lg*1e3;
+        cout<<setw(10)<<setprecision(4)<<x.vp*1e-8<<setw(10)<<x.vg*1e-8<<setprecision(1);
+        if(x.t==MT::TE)cout<<setw(10)<<x.z<<setw(10)<<"-";
+        else cout<<setw(10)<<"-"<<setw(10)<<x.z;
+        cout<<"\n";
+    }
+    line('-',72);
+    cout<<"Propagating modes at "<<setprecision(3)<<f*1e-9<<" GHz (binary search, fc < f):";
+    for(int i=0;i<np;++i)cout<<(i?", ":" ")<<ms[i].lb;
+    if(np==0)cout<<" none";
+    cout<<"\nTotal propagating modes: "<<np<<" of "<<n<<"\n";
+    for(int i=np;i<n;++i)if(ms[i].st==ST::CUT)cout<<"Note: "<<ms[i].lb<<" is exactly at cutoff: beta = 0, vg = 0, vp and lambda_g are infinite\n";
+    if(np>0){
+        double mx=ms[0].vp,mn=ms[0].vg;
+        for(int i=1;i<np;++i){
+            mx=max(mx,ms[i].vp);
+            mn=min(mn,ms[i].vg);
+        }
+        cout<<"Highest phase velocity:";
+        for(int i=0;i<np;++i)if(fabs(ms[i].vp-mx)<=1e-9*mx)cout<<" "<<ms[i].lb;
+        cout<<", vp = "<<scientific<<setprecision(4)<<mx<<fixed<<" m/s = "<<mx/C0<<"c\n";
+        cout<<"Lowest group velocity:";
+        for(int i=0;i<np;++i)if(fabs(ms[i].vg-mn)<=1e-9*mn)cout<<" "<<ms[i].lb;
+        cout<<", vg = "<<scientific<<mn<<fixed<<" m/s = "<<mn/C0<<"c\n";
+        cout<<"(Both belong to the propagating mode with the highest fc, since vp = c/s and vg = c*s)\n";
+    }
+    bool pf=true,pv=true;
+    for(int i=0;i<n;++i)if((i<np)!=(ms[i].st==ST::PROP))pf=false;
+    for(int i=0;i<np;++i)if(fabs(ms[i].vp*ms[i].vg/(C0*C0)-1)>1e-9)pv=false;
+    cout<<"Check: propagating modes form a prefix of the sorted list -> "<<(pf?"OK":"FAILED")<<"\n";
+    cout<<"Check: vp*vg = c^2 for every propagating mode -> "<<(pv?"OK":"FAILED")<<"\n";
+}
 int main(){
     cout<<fixed;
     line('=',72);
@@ -209,5 +315,6 @@ int main(){
     cout<<"Air filled, c = 299792458 m/s, eta0 = 376.730 ohm\n";
     partA();
     partB();
+    partC();
     return 0;
 }
