@@ -1,0 +1,169 @@
+========================================================================
+RECTANGULAR WAVEGUIDE PROPAGATION ANALYSER (ECT307)
+========================================================================
+Broad dimension a (mm): Narrow dimension b (mm): Operating frequency f (GHz): Maximum m index (m_max): Maximum n index (n_max): ------------------------------------------------------------------------
+a = 22.860 mm, b = 10.160 mm, f = 10.000 GHz, m_max = 3, n_max = 3
+Air filled, c = 299792458 m/s, eta0 = 376.730 ohm
+========================================================================
+PART A: VALID TE AND TM MODES
+========================================================================
+TE rule: m, n >= 0, not both 0 | TM rule: m >= 1 and n >= 1
+TE modes (15):
+  TE01 TE02 TE03 TE10 TE11 TE12 TE13 TE20 TE21 TE22
+  TE23 TE30 TE31 TE32 TE33
+TM modes (9):
+  TM11 TM12 TM13 TM21 TM22 TM23 TM31 TM32 TM33
+Total modes: 24
+Count check: TE = (M+1)(N+1)-1 = 15, TM = M*N = 9 -> OK
+========================================================================
+PART B: CUTOFF FREQUENCIES, SORTED ASCENDING
+========================================================================
+fc = (c/2) * sqrt((m/a)^2 + (n/b)^2)
+   #       Mode    m    n      fc (GHz)   lambda_c (mm)
+-------------------------------------------------------
+   1       TE10    1    0         6.557          45.720
+   2       TE20    2    0        13.114          22.860
+   3       TE01    0    1        14.754          20.320
+   4       TE11    1    1        16.145          18.569
+   5       TM11    1    1        16.145          18.569
+   6       TE30    3    0        19.671          15.240
+   7       TE21    2    1        19.740          15.187
+   8       TM21    2    1        19.740          15.187
+   9       TE31    3    1        24.589          12.192
+  10       TM31    3    1        24.589          12.192
+  11       TE02    0    2        29.507          10.160
+  12       TE12    1    2        30.227           9.918
+  13       TM12    1    2        30.227           9.918
+  14       TE22    2    2        32.290           9.284
+  15       TM22    2    2        32.290           9.284
+  16       TE32    3    2        35.463           8.454
+  17       TM32    3    2        35.463           8.454
+  18       TE03    0    3        44.261           6.773
+  19       TE13    1    3        44.744           6.700
+  20       TM13    1    3        44.744           6.700
+  21       TE23    2    3        46.163           6.494
+  22       TM23    2    3        46.163           6.494
+  23       TE33    3    3        48.435           6.190
+  24       TM33    3    3        48.435           6.190
+
+Sorting algorithm: hand-written merge sort on fc
+  Time O(N log N) in best, average and worst case: log N levels of halving,
+  each level merges N records. Extra space O(N) for the merge buffer.
+  Stable: equal fc keep generation order, so TE11 always comes before TM11.
+  (std::sort is introsort, O(N log N) but unstable, so it is not used.)
+------------------------------------------------------------------------
+Dominant mode: TE10, fc = 6.557 GHz
+
+First 5 modes in ascending order of cutoff:
+  1. TE10          6.557 GHz
+  2. TE20         13.114 GHz
+  3. TE01         14.754 GHz
+  4. TE11         16.145 GHz
+  5. TM11         16.145 GHz
+
+Degenerate modes, identical fc (|diff| <= 1e-6 GHz):
+  fc = 16.145 GHz : TE11, TM11
+  fc = 19.740 GHz : TE21, TM21
+  fc = 24.589 GHz : TE31, TM31
+  fc = 30.227 GHz : TE12, TM12
+  fc = 32.290 GHz : TE22, TM22
+  fc = 35.463 GHz : TE32, TM32
+  fc = 44.744 GHz : TE13, TM13
+  fc = 46.163 GHz : TE23, TM23
+  fc = 48.435 GHz : TE33, TM33
+Nearly degenerate modes, fc within 0.1% of each other:
+  none
+========================================================================
+PART C: PROPAGATION AT f = 10.000 GHz
+========================================================================
+s = sqrt(1-(fc/f)^2), beta = k*s, lambda_g = lambda/s, vp = c/s, vg = c*s
+Z_TE = eta/s, Z_TM = eta*s, below cutoff alpha = kc*sqrt(1-(f/fc)^2)
+k = 209.585 rad/m, free-space lambda = 29.979 mm
+
+Propagation status:
+   #       Mode    fc (GHz)        Status    alpha (Np/m)
+---------------------------------------------------------
+   1       TE10       6.557   Propagating               -
+   2       TE20      13.114    Evanescent         177.819
+   3       TE01      14.754    Evanescent         227.346
+   4       TE11      16.145    Evanescent         265.655
+   5       TM11      16.145    Evanescent         265.655
+   6       TE30      19.671    Evanescent         355.037
+   7       TE21      19.740    Evanescent         356.695
+   8       TM21      19.740    Evanescent         356.695
+   9       TE31      24.589    Evanescent         470.811
+  10       TM31      24.589    Evanescent         470.811
+  11       TE02      29.507    Evanescent         581.827
+  12       TE12      30.227    Evanescent         597.837
+  13       TM12      30.227    Evanescent         597.837
+  14       TE22      32.290    Evanescent         643.481
+  15       TM22      32.290    Evanescent         643.481
+  16       TE32      35.463    Evanescent         713.091
+  17       TM32      35.463    Evanescent         713.091
+  18       TE03      44.261    Evanescent         903.649
+  19       TE13      44.744    Evanescent         914.040
+  20       TM13      44.744    Evanescent         914.040
+  21       TE23      46.163    Evanescent         944.525
+  22       TM23      46.163    Evanescent         944.525
+  23       TE33      48.435    Evanescent         993.257
+  24       TM33      48.435    Evanescent         993.257
+
+Propagation parameters of propagating modes:
+   #      Mode   fc(GHz)      beta   lambda_g        vp        vg      Z_TE      Z_TM
+                           (rad/m)       (mm)  (1e8m/s)  (1e8m/s)     (ohm)     (ohm)
+-------------------------------------------------------------------------------------
+   1      TE10     6.557    158.24      39.71    3.9707    2.2635     499.0         -
+------------------------------------------------------------------------
+Propagating modes at 10.000 GHz (binary search, fc < f): TE10
+Total propagating modes: 1 of 24
+Highest phase velocity: TE10, vp = 3.9707e+08 m/s = 1.3245c
+Lowest group velocity: TE10, vg = 2.2635e+08 m/s = 0.7550c
+(Both belong to the propagating mode with the highest fc, since vp = c/s and vg = c*s)
+Check: propagating modes form a prefix of the sorted list -> OK
+Check: vp*vg = c^2 for every propagating mode -> OK
+========================================================================
+PART D: SEARCH AND FILTER
+========================================================================
+Status and parameters below are at the operating frequency f = 10.000 GHz
+
+1. Search a mode (e.g. TE10, TM11)
+2. Modes with cutoff below a frequency
+3. Modes with cutoff in a range [f1, f2]
+0. Exit
+Choice: Enter mode (TE10, TM11, or TE1,10 when an index is above 9): Found (hash lookup, O(1) average):
+  TE10      fc =    6.557 GHz  Propagating  beta = 158.24 rad/m, lambda_g = 39.71 mm, vp = 3.9707e8, vg = 2.2635e8 m/s, Z_TE = 499.0 ohm
+
+1. Search a mode (e.g. TE10, TM11)
+2. Modes with cutoff below a frequency
+3. Modes with cutoff in a range [f1, f2]
+0. Exit
+Choice: Enter mode (TE10, TM11, or TE1,10 when an index is above 9): Found (hash lookup, O(1) average):
+  TM11      fc =   16.145 GHz  Evanescent   alpha = 265.655 Np/m
+
+1. Search a mode (e.g. TE10, TM11)
+2. Modes with cutoff below a frequency
+3. Modes with cutoff in a range [f1, f2]
+0. Exit
+Choice: Enter frequency (GHz): Modes with fc below 15.000 GHz (binary search, O(log N)): 3
+  TE10      fc =    6.557 GHz  Propagating  beta = 158.24 rad/m, lambda_g = 39.71 mm, vp = 3.9707e8, vg = 2.2635e8 m/s, Z_TE = 499.0 ohm
+  TE20      fc =   13.114 GHz  Evanescent   alpha = 177.819 Np/m
+  TE01      fc =   14.754 GHz  Evanescent   alpha = 227.346 Np/m
+
+1. Search a mode (e.g. TE10, TM11)
+2. Modes with cutoff below a frequency
+3. Modes with cutoff in a range [f1, f2]
+0. Exit
+Choice: Enter lower limit f1 (GHz): Enter upper limit f2 (GHz): Modes with 14.000 <= fc <= 20.000 GHz (two binary searches, O(log N + k)): 6
+  TE01      fc =   14.754 GHz  Evanescent   alpha = 227.346 Np/m
+  TE11      fc =   16.145 GHz  Evanescent   alpha = 265.655 Np/m
+  TM11      fc =   16.145 GHz  Evanescent   alpha = 265.655 Np/m
+  TE30      fc =   19.671 GHz  Evanescent   alpha = 355.037 Np/m
+  TE21      fc =   19.740 GHz  Evanescent   alpha = 356.695 Np/m
+  TM21      fc =   19.740 GHz  Evanescent   alpha = 356.695 Np/m
+
+1. Search a mode (e.g. TE10, TM11)
+2. Modes with cutoff below a frequency
+3. Modes with cutoff in a range [f1, f2]
+0. Exit
+Choice: 
+Done
