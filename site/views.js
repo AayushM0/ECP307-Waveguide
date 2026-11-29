@@ -32,12 +32,22 @@
     return s + '</svg>';
   }
 
+  function modesList(r) {
+    const c = r.countCheck;
+    return `<p class="tablenote"><strong>TE (${c.te}):</strong> ${r.te.join(', ')}</p>`
+      + `<p class="tablenote"><strong>TM (${c.tm}):</strong> ${r.tm.length ? r.tm.join(', ') : 'none (needs m ≥ 1 and n ≥ 1)'}</p>`
+      + `<p class="tablenote">Count check: TE = (M+1)(N+1)−1 = ${c.expectedTe}, TM = M·N = ${c.expectedTm} → <strong>${c.ok ? 'OK' : 'MISMATCH'}</strong></p>`;
+  }
+
   function cutoffs(r) {
-    let s = '<table><thead><tr><th scope="col">#</th><th scope="col">Mode</th><th scope="col" class="r">fc (GHz)</th><th scope="col">At f</th></tr></thead><tbody>';
-    r.ms.slice(0, 5).forEach((m, i) => { s += `<tr${m.st === 'prop' ? ' class="is-prop"' : ''}><td class="num">${i + 1}</td><th scope="row">${m.lb}</th><td class="num r">${G(m.fc)}</td><td>${ST[m.st]}</td></tr>`; });
-    s += '</tbody></table>';
-    if (r.ms.length > 5) s += `<p class="tablenote">${r.ms.length - 5} more below, in the same order.</p>`;
-    return s;
+    const first5 = r.ms.slice(0, 5).map((m) => `${m.lb} (${G(m.fc)})`).join(', ');
+    let s = `<p class="tablenote">First ${Math.min(5, r.ms.length)} (GHz): ${first5}</p>`;
+    s += '<table><thead><tr><th scope="col">#</th><th scope="col">Mode</th><th scope="col" class="r">m</th><th scope="col" class="r">n</th><th scope="col" class="r">fc (GHz)</th><th scope="col" class="r">λc (mm)</th><th scope="col">At f</th></tr></thead><tbody>';
+    r.ms.forEach((m, i) => {
+      const lc = (299792458 / m.fc * 1e3).toFixed(2);
+      s += `<tr${m.st === 'prop' ? ' class="is-prop"' : ''}><td class="num">${i + 1}</td><th scope="row">${m.lb}</th><td class="num r">${m.m}</td><td class="num r">${m.n}</td><td class="num r">${G(m.fc)}</td><td class="num r">${lc}</td><td>${ST[m.st]}</td></tr>`;
+    });
+    return s + '</tbody></table>';
   }
 
   function atf(r) {
@@ -53,10 +63,10 @@
 
   function pairs(r) {
     if (!r.exact.length && !r.near.length) return '<p class="tablenote">No two modes share a cutoff in this range.</p>';
-    let s = '<table><thead><tr><th scope="col" class="r">fc (GHz)</th><th scope="col">Modes with the same cutoff</th></tr></thead><tbody>';
-    r.exact.slice(0, 3).forEach((g) => { s += `<tr><td class="num r">${G(g[0].fc)}</td><td>${g.map((m) => m.lb).join(', ')}</td></tr>`; });
-    r.near.slice(0, 2).forEach((g) => { s += `<tr><td class="num r">${G(g[0].fc)}</td><td>${g.map((m) => m.lb).join(', ')}, within 0.1%</td></tr>`; });
-    return s + '</tbody></table>' + (r.exact.length > 3 ? `<p class="tablenote">${r.exact.length - 3} more groups.</p>` : '');
+    let s = '<table><thead><tr><th scope="col" class="r">fc (GHz)</th><th scope="col">Kind</th><th scope="col">Modes with the same cutoff</th></tr></thead><tbody>';
+    r.exact.forEach((g) => { s += `<tr><td class="num r">${G(g[0].fc)}</td><td>Exact (≤ 1e-6 GHz)</td><td>${g.map((m) => m.lb).join(', ')}</td></tr>`; });
+    r.near.forEach((g) => { s += `<tr><td class="num r">${G(g[0].fc)}</td><td>Near (≤ 0.1%)</td><td>${g.map((m) => `${m.lb} (${G(m.fc, 4)})`).join(', ')}</td></tr>`; });
+    return s + '</tbody></table>';
   }
 
   function found(res) {
@@ -67,5 +77,5 @@
     return `${m.lb}: rank ${res.i + 1}, fc = ${G(m.fc)} GHz, ${tail}.`;
   }
 
-  root.WGV = { summary, ladder, cutoffs, atf, pairs, found, ST, G };
+  root.WGV = { summary, ladder, modesList, cutoffs, atf, pairs, found, ST, G };
 })(typeof window !== 'undefined' ? window : globalThis);

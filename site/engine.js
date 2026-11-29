@@ -68,10 +68,18 @@
 
   function analyse(aMM, bMM, fGHz, M, N) {
     const a = aMM * 1e-3, b = bMM * 1e-3, f = fGHz * 1e9;
-    const ms = mergeSort(generate(a, b, M, N));
+    const raw = generate(a, b, M, N);
+    const te = raw.filter((x) => x.t === 'TE').map((x) => x.lb);
+    const tm = raw.filter((x) => x.t === 'TM').map((x) => x.lb);
+    const countCheck = {
+      te: te.length, expectedTe: (M + 1) * (N + 1) - 1,
+      tm: tm.length, expectedTm: M * N,
+      ok: te.length === (M + 1) * (N + 1) - 1 && tm.length === M * N,
+    };
+    const ms = mergeSort(raw);
     const idx = new Map(ms.map((x, i) => [`${x.t}:${x.m}:${x.n}`, i]));
     ms.forEach((x) => Object.assign(x, at(x, f)));
-    return { a, b, f, M, N, ms, idx, np: propagating(ms, f), exact: groups(ms, 0, TOL), near: groups(ms, NEAR, 0) };
+    return { a, b, f, M, N, te, tm, countCheck, ms, idx, np: propagating(ms, f), exact: groups(ms, 0, TOL), near: groups(ms, NEAR, 0) };
   }
 
   function find(r, text) {

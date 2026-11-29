@@ -163,6 +163,7 @@
     const res = WG.analyse(+v[0].value, +v[1].value, +v[2].value, +v[3].value, +v[4].value);
     el('[data-ladder]').innerHTML = WGV.ladder(res);
     el('[data-summary]').innerHTML = WGV.summary(res);
+    el('[data-modes-list]').innerHTML = WGV.modesList(res);
     el('[data-cutoffs]').innerHTML = WGV.cutoffs(res);
     el('[data-atf]').innerHTML = WGV.atf(res);
     el('[data-pairs]').innerHTML = WGV.pairs(res);
