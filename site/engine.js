@@ -43,6 +43,7 @@
   }
 
   function lowb(ms, x) { let l = 0, r = ms.length; while (l < r) { const m = (l + r) >> 1; if (ms[m].fc < x) l = m + 1; else r = m; } return l; }
+  function upb(ms, x) { let l = 0, r = ms.length; while (l < r) { const m = (l + r) >> 1; if (ms[m].fc <= x) l = m + 1; else r = m; } return l; }
   const propagating = (ms, f) => lowb(ms, f * (1 - 1e-9));
 
   function groups(ms, rel, ab) {
@@ -79,7 +80,18 @@
     const ms = mergeSort(raw);
     const idx = new Map(ms.map((x, i) => [`${x.t}:${x.m}:${x.n}`, i]));
     ms.forEach((x) => Object.assign(x, at(x, f)));
-    return { a, b, f, M, N, te, tm, countCheck, ms, idx, np: propagating(ms, f), exact: groups(ms, 0, TOL), near: groups(ms, NEAR, 0) };
+    const np = propagating(ms, f);
+    const prop = ms.slice(0, np);
+    const prefixCheck = ms.every((x, i) => (i < np) === (x.st === 'prop'));
+    const vpVgCheck = prop.every((x) => Math.abs((x.vp * x.vg) / (C0 * C0) - 1) <= 1e-9);
+    let highestVp = null, lowestVg = null;
+    if (np > 0) {
+      const maxVp = Math.max(...prop.map((x) => x.vp));
+      const minVg = Math.min(...prop.map((x) => x.vg));
+      highestVp = { value: maxVp, modes: prop.filter((x) => Math.abs(x.vp - maxVp) <= 1e-9 * maxVp).map((x) => x.lb) };
+      lowestVg = { value: minVg, modes: prop.filter((x) => Math.abs(x.vg - minVg) <= 1e-9 * minVg).map((x) => x.lb) };
+    }
+    return { a, b, f, M, N, te, tm, countCheck, ms, idx, np, exact: groups(ms, 0, TOL), near: groups(ms, NEAR, 0), highestVp, lowestVg, prefixCheck, vpVgCheck };
   }
 
   function find(r, text) {
@@ -101,5 +113,22 @@
     return Math.hypot(ex, ey);
   }
 
-  root.WG = { C0, analyse, find, at, field };
+  function belowFreq(r, fGHz) {
+    if (!(fGHz > 0)) return { err: 'Enter a frequency above zero.' };
+    const fq = fGHz * 1e9, k = propagating(r.ms, fq);
+    return {
+      fGHz,
+      modes: r.ms.slice(0, k).map((m) => Object.assign({}, m, at(m, fq))),
+      atCut: r.ms.slice(k).filter((m) => at(m, fq).st === 'cut'),
+    };
+  }
+
+  function range(r, f1GHz, f2GHz) {
+    if (!(f1GHz >= 0) || !(f2GHz >= 0)) return { err: 'Enter non-negative bounds.' };
+    const lo = Math.min(f1GHz, f2GHz), hi = Math.max(f1GHz, f2GHz);
+    const l = lowb(r.ms, lo * 1e9 * (1 - 1e-12)), h = upb(r.ms, hi * 1e9 * (1 + 1e-12));
+    return { f1GHz: lo, f2GHz: hi, modes: r.ms.slice(l, h) };
+  }
+
+  root.WG = { C0, analyse, find, belowFreq, range, at, field };
 })(typeof window !== 'undefined' ? window : globalThis);

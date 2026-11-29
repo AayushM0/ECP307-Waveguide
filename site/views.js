@@ -42,22 +42,24 @@
   function cutoffs(r) {
     const first5 = r.ms.slice(0, 5).map((m) => `${m.lb} (${G(m.fc)})`).join(', ');
     let s = `<p class="tablenote">First ${Math.min(5, r.ms.length)} (GHz): ${first5}</p>`;
-    s += '<table><thead><tr><th scope="col">#</th><th scope="col">Mode</th><th scope="col" class="r">m</th><th scope="col" class="r">n</th><th scope="col" class="r">fc (GHz)</th><th scope="col" class="r">λc (mm)</th><th scope="col">At f</th></tr></thead><tbody>';
+    s += '<table><thead><tr><th scope="col">#</th><th scope="col">Mode</th><th scope="col" class="r">m</th><th scope="col" class="r">n</th><th scope="col" class="r">fc (GHz)</th><th scope="col" class="r">λc (mm)</th><th scope="col">At f</th><th scope="col" class="r">α (Np/m)</th></tr></thead><tbody>';
     r.ms.forEach((m, i) => {
       const lc = (299792458 / m.fc * 1e3).toFixed(2);
-      s += `<tr${m.st === 'prop' ? ' class="is-prop"' : ''}><td class="num">${i + 1}</td><th scope="row">${m.lb}</th><td class="num r">${m.m}</td><td class="num r">${m.n}</td><td class="num r">${G(m.fc)}</td><td class="num r">${lc}</td><td>${ST[m.st]}</td></tr>`;
+      const alpha = m.st === 'evan' ? m.alpha.toFixed(2) : '—';
+      s += `<tr${m.st === 'prop' ? ' class="is-prop"' : ''}><td class="num">${i + 1}</td><th scope="row">${m.lb}</th><td class="num r">${m.m}</td><td class="num r">${m.n}</td><td class="num r">${G(m.fc)}</td><td class="num r">${lc}</td><td>${ST[m.st]}</td><td class="num r">${alpha}</td></tr>`;
     });
     return s + '</tbody></table>';
   }
 
   function atf(r) {
-    if (!r.np) return `<p class="tablenote">Nothing propagates at ${G(r.f, 2)}&#8239;GHz. ${r.ms[0].lb} is evanescent, falling by 1/e every <span class="num">${(1e3 / r.ms[0].alpha).toFixed(1)}</span>&#8239;mm.</p>`;
+    const checks = `<p class="tablenote">Checks: propagating prefix → <strong>${r.prefixCheck ? 'OK' : 'FAILED'}</strong> · vp × vg = c² → <strong>${r.vpVgCheck ? 'OK' : 'FAILED'}</strong></p>`;
+    if (!r.np) return `<p class="tablenote">Nothing propagates at ${G(r.f, 2)}&#8239;GHz. ${r.ms[0].lb} is evanescent, falling by 1/e every <span class="num">${(1e3 / r.ms[0].alpha).toFixed(1)}</span>&#8239;mm.</p>${checks}`;
     let s = '<table><thead><tr><th scope="col">Mode</th><th scope="col" class="r">β (rad/m)</th><th scope="col" class="r">λg (mm)</th><th scope="col" class="r">vp</th><th scope="col" class="r">vg</th><th scope="col" class="r">Z (Ω)</th></tr></thead><tbody>';
-    r.ms.slice(0, Math.min(r.np, 6)).forEach((m) => {
+    r.ms.slice(0, r.np).forEach((m) => {
       s += `<tr><th scope="row">${m.lb}</th><td class="num r">${m.beta.toFixed(2)}</td><td class="num r">${(m.lg * 1e3).toFixed(2)}</td><td class="num r">${(m.vp / 299792458).toFixed(3)}c</td><td class="num r">${(m.vg / 299792458).toFixed(3)}c</td><td class="num r">${m.z.toFixed(1)} <span class="u">${m.t === 'TE' ? 'TE' : 'TM'}</span></td></tr>`;
     });
     s += '</tbody></table>';
-    s += `<p class="tablenote">vp × vg = c² in every row.</p>`;
+    s += `<p class="tablenote">Highest vp: <strong>${r.highestVp.modes.join(', ')}</strong> (${(r.highestVp.value / 299792458).toFixed(4)}c) · Lowest vg: <strong>${r.lowestVg.modes.join(', ')}</strong> (${(r.lowestVg.value / 299792458).toFixed(4)}c)</p>${checks}`;
     return s;
   }
 
@@ -77,5 +79,18 @@
     return `${m.lb}: rank ${res.i + 1}, fc = ${G(m.fc)} GHz, ${tail}.`;
   }
 
-  root.WGV = { summary, ladder, modesList, cutoffs, atf, pairs, found, ST, G };
+  function belowFreq(res) {
+    if (res.err) return esc(res.err);
+    const lines = res.modes.map((m) => `${m.lb} (fc ${G(m.fc)}, β ${m.beta.toFixed(2)} rad/m, λg ${(m.lg * 1e3).toFixed(2)} mm, Z ${m.z.toFixed(1)} Ω)`);
+    const cut = res.atCut.length ? ` At cutoff: ${res.atCut.map((m) => m.lb).join(', ')}.` : '';
+    return `${res.modes.length} mode(s) propagate at ${res.fGHz.toFixed(2)} GHz${lines.length ? ': ' + lines.join('; ') : '.'}${cut}`;
+  }
+
+  function range(res) {
+    if (res.err) return esc(res.err);
+    return `${res.modes.length} mode(s) in [${res.f1GHz.toFixed(2)}, ${res.f2GHz.toFixed(2)}] GHz`
+      + (res.modes.length ? ': ' + res.modes.map((m) => `${m.lb} (${G(m.fc)}, ${ST[m.st]})`).join('; ') : '.');
+  }
+
+  root.WGV = { summary, ladder, modesList, cutoffs, atf, pairs, found, belowFreq, range, ST, G };
 })(typeof window !== 'undefined' ? window : globalThis);

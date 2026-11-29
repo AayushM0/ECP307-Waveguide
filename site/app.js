@@ -168,10 +168,15 @@
     el('[data-atf]').innerHTML = WGV.atf(res);
     el('[data-pairs]').innerHTML = WGV.pairs(res);
     const q = form.elements.find.value.trim(); el('[data-found]').innerHTML = q ? WGV.found(WG.find(res, q)) : '';
+    const bf = form.elements.below.value.trim(); el('[data-below-out]').textContent = bf ? WGV.belowFreq(WG.belowFreq(res, +bf)) : '';
+    const r1 = form.elements.r1.value.trim(), r2 = form.elements.r2.value.trim();
+    el('[data-range-out]').textContent = (r1 && r2) ? WGV.range(WG.range(res, +r1, +r2)) : '';
   }
   if (form) {
-    let tm; form.addEventListener('input', (e) => { if (e.target.name === 'find') return; form.querySelectorAll('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', 'false')); clearTimeout(tm); tm = setTimeout(run, 120); });
+    let tm; form.addEventListener('input', (e) => { if (['find', 'below', 'r1', 'r2'].includes(e.target.name)) return; form.querySelectorAll('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', 'false')); clearTimeout(tm); tm = setTimeout(run, 120); });
     form.addEventListener('submit', (e) => { e.preventDefault(); run(); const q = form.elements.find; if (!q.value.trim()) { el('[data-found]').textContent = 'Write a mode like TE10, TM21 or TE1,10.'; q.focus(); } });
+    el('[data-below-btn]').addEventListener('click', () => { run(); const b = form.elements.below; if (!b.value.trim()) { el('[data-below-out]').textContent = 'Enter a frequency in GHz, e.g. 15.'; b.focus(); } });
+    el('[data-range-btn]').addEventListener('click', () => { run(); const r1 = form.elements.r1, r2 = form.elements.r2; if (!r1.value.trim() || !r2.value.trim()) { el('[data-range-out]').textContent = 'Enter both f1 and f2 in GHz, e.g. 14 and 20.'; (!r1.value.trim() ? r1 : r2).focus(); } });
     form.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => {
       const vals = b.dataset.preset.split(','); ['a', 'b', 'f', 'm', 'n'].forEach((k, i) => { form.elements[k].value = vals[i]; });
       form.querySelectorAll('[data-preset]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); run();

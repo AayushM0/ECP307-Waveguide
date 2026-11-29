@@ -56,6 +56,23 @@
             </div>
             <p class="find__out" aria-live="polite" data-found></p>
           </div>
+          <div class="find">
+            <label for="in-below">Propagating at another frequency f′ (GHz)</label>
+            <div class="find__row">
+              <input id="in-below" name="below" type="number" inputmode="decimal" min="0.1" step="0.1" placeholder="15">
+              <button class="btn btn--line" type="button" data-below-btn>Filter</button>
+            </div>
+            <p class="find__out" aria-live="polite" data-below-out></p>
+          </div>
+          <div class="find">
+            <label for="in-r1">Cutoff in range [f1, f2] (GHz)</label>
+            <div class="find__row">
+              <input id="in-r1" name="r1" type="number" inputmode="decimal" min="0" step="0.1" placeholder="14" aria-label="Lower cutoff f1 (GHz)">
+              <input id="in-r2" name="r2" type="number" inputmode="decimal" min="0" step="0.1" placeholder="20" aria-label="Upper cutoff f2 (GHz)">
+              <button class="btn btn--line" type="button" data-range-btn>Range</button>
+            </div>
+            <p class="find__out" aria-live="polite" data-range-out></p>
+          </div>
         </form>
         <div class="bench__out">
           <figure class="ladderbox ticks">
