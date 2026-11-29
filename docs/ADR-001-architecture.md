@@ -10,8 +10,8 @@ The ECT 307 Rectangular Waveguide Analyser requires exact physics calculations (
 ## Decisions
 
 1. **Pure Deep Engine Module (`WG`) as the Single Seam**
-   - All physics, sorting, degeneracy detection, propagation, and search logic live in `site/engine.js` with zero DOM dependencies.
-   - Both the browser UI (`views.js` + `app.js`) and the verification suite (`site/check.js`) cross this same seam, giving **locality** for bug fixes and **leverage** for callers.
+   - All physics, sorting, degeneracy detection, propagation, and search logic live in `engine.js` with zero DOM dependencies.
+   - Both the browser UI (`views.js` + `app.js`) and the verification suite (`check.js`) cross this same seam, giving **locality** for bug fixes and **leverage** for callers.
 2. **Hand-Written Stable Merge Sort Over Library Sort**
    - `WG` implements a top-down merge sort ($O(N \log N)$ best/average/worst case, $O(N)$ extra space) instead of relying on runtime-dependent library sorts.
    - Stability guarantees deterministic ordering of degenerate pairs (`TE11` before `TM11`) and unlocks $O(N)$ adjacent-scan degeneracy grouping and $O(\log N)$ prefix binary search.
@@ -23,5 +23,5 @@ The ECT 307 Rectangular Waveguide Analyser requires exact physics calculations (
 
 ## Consequences
 
-- **Positive:** Examiners immediately see inputs, Parts A–E outputs, complexity analysis, and live self-checks (`countCheck`, `prefixCheck`, `vpVgCheck`) without scrolling past 3D animations; `node site/check.js` verifies all 6 benchmarks in milliseconds with zero dependencies.
+- **Positive:** Examiners immediately see inputs, Parts A–E outputs, complexity analysis, and live self-checks (`countCheck`, `prefixCheck`, `vpVgCheck`) without scrolling past 3D animations; `node check.js` verifies all 6 benchmarks in milliseconds with zero dependencies.
 - **Trade-off:** Static HTML without JS no longer pre-renders full tables, relying on `engine.js` + `views.js` on page load.

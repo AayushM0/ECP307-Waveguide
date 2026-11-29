@@ -31,26 +31,26 @@ Interactive web analyser for rectangular waveguide propagation characteristics �
 
 ## Run Locally & Verify
 
-Open [site/index.html](site/index.html) directly in a browser, or serve `site/` locally:
+Open [index.html](index.html) directly in a browser, or serve it locally:
 
 ```powershell
-python -m http.server 8080 -d site
+python -m http.server 8080
 ```
 
 Run the 6-benchmark verification suite (WR-90 at 10/18/5 GHz, Square $20 \times 20$, $2{:}1$ $30 \times 15$, $25 \times 10$ at 9 GHz) with Node.js:
 
 ```powershell
-node site/check.js
+node check.js
 ```
 
 ## Architecture
 
 | Module | Role | Interface / Seam |
 |---|---|---|
-| [site/engine.js](site/engine.js) (`WG`) | Deep module — physics, merge sort, degeneracy scan, propagation, search | `C0`, `analyse`, `find`, `belowFreq`, `range`, `at`, `field` |
-| [site/views.js](site/views.js) (`WGV`) | Pure HTML adapter — tables, SVG cutoff ladder, search summaries | `summary`, `ladder`, `modesList`, `cutoffs`, `atf`, `pairs`, `found`, `belowFreq`, `range` |
-| [site/app.js](site/app.js) | DOM & `<canvas>` adapter — inputs, live checks, 3D field point-cloud | Browser events & `<canvas>` |
-| [site/check.js](site/check.js) | Verification adapter — asserts all 6 benchmarks against `WG` | `node site/check.js` |
+| [engine.js](engine.js) (`WG`) | Deep module — physics, merge sort, degeneracy scan, propagation, search | `C0`, `analyse`, `find`, `belowFreq`, `range`, `at`, `field` |
+| [views.js](views.js) (`WGV`) | Pure HTML adapter — tables, SVG cutoff ladder, search summaries | `summary`, `ladder`, `modesList`, `cutoffs`, `atf`, `pairs`, `found`, `belowFreq`, `range` |
+| [app.js](app.js) | DOM & `<canvas>` adapter — inputs, live checks, 3D field point-cloud | Browser events & `<canvas>` |
+| [check.js](check.js) | Verification adapter — asserts all 6 benchmarks against `WG` | `node check.js` |
 
 ## Documentation
 
