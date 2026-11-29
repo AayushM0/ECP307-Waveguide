@@ -167,6 +167,7 @@
     el('[data-cutoffs]').innerHTML = WGV.cutoffs(res);
     el('[data-atf]').innerHTML = WGV.atf(res);
     el('[data-pairs]').innerHTML = WGV.pairs(res);
+    el('[data-live-checks]').innerHTML = `Live run checks: Mode count → <strong>${res.countCheck.ok ? 'OK' : 'MISMATCH'}</strong> · Propagating prefix → <strong>${res.prefixCheck ? 'OK' : 'FAILED'}</strong> · vp × vg = c² → <strong>${res.vpVgCheck ? 'OK' : 'FAILED'}</strong>`;
     const q = form.elements.find.value.trim(); el('[data-found]').innerHTML = q ? WGV.found(WG.find(res, q)) : '';
     const bf = form.elements.below.value.trim(); el('[data-below-out]').textContent = bf ? WGV.belowFreq(WG.belowFreq(res, +bf)) : '';
     const r1 = form.elements.r1.value.trim(), r2 = form.elements.r2.value.trim();

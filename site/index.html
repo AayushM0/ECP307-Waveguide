@@ -100,18 +100,34 @@
   <section class="sec sec--build" id="build" aria-labelledby="build-h">
     <div class="container rows">
       <h2 id="build-h">Sort once, query many times.</h2>
-      <ol class="rows__list">
-        <li><h3>Generate</h3><p>TE needs m or n above zero. TM needs both.</p></li>
-        <li><h3>Sort</h3><p>Hand-written merge sort, O(N log N). Stable, so TE11 stays before TM11.</p></li>
-        <li><h3>Propagate</h3><p>One square root per mode. β, λg, vp, vg and Z follow from it.</p></li>
-        <li><h3>Search</h3><p>A hash map for one mode, binary search for a range.</p></li>
-      </ol>
+      <div>
+        <ol class="rows__list">
+          <li><h3>Generate</h3><p>Precompute (m/a)² and (n/b)² in O(M + N). TE needs m, n ≥ 0 (not both 0); TM needs m, n ≥ 1. Checked against (M+1)(N+1)−1 and M·N.</p></li>
+          <li><h3>Sort</h3><p>Hand-written stable merge sort: O(N log N) in best, average and worst case with O(N) extra space. Stability keeps TE11 before TM11; chosen for determinism and asymptotic guarantee rather than raw speed at N ≈ 24.</p></li>
+          <li><h3>Propagate</h3><p>Compute s = √(1 − (fc/f)²) once per propagating mode; β, λg, vp, vg and Z follow from it. Evanescent modes compute α instead.</p></li>
+          <li><h3>Search</h3><p>O(1) average hash map keyed on (type, m, n) for exact lookup; O(log N) binary search for propagating count and O(log N + k) for [f1, f2] range.</p></li>
+        </ol>
+        <table class="checks" aria-label="Algorithm complexity comparison">
+          <thead><tr><th scope="col">Operation</th><th scope="col">Standard</th><th scope="col">This implementation</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Mode generation</th><td>O(M·N), repeated math</td><td>O(M·N), O(M+N) precompute, 1 sqrt/mode</td></tr>
+            <tr><th scope="row">Sorting by fc</th><td>Bubble sort O(N²)</td><td>Stable merge sort O(N log N), O(N) space</td></tr>
+            <tr><th scope="row">Dominant &amp; first 5</th><td>Scan or re-sort</td><td>O(1) and O(5) from sorted array</td></tr>
+            <tr><th scope="row">Degeneracy groups</th><td>O(N²) all-pairs</td><td>O(N) adjacent scan (exact &amp; 0.1% near)</td></tr>
+            <tr><th scope="row">Exact mode search</th><td>O(N) linear scan</td><td>O(1) avg hash map on (type, m, n)</td></tr>
+            <tr><th scope="row">Propagating count</th><td>O(N) linear scan</td><td>O(log N) binary search (prefix)</td></tr>
+            <tr><th scope="row">Range [f1, f2]</th><td>O(N) linear scan</td><td>O(log N + k) two binary searches</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
   <section class="sec sec--checks" id="checks" aria-labelledby="checks-h">
     <div class="container">
       <h2 id="checks-h">Checked against known answers.</h2>
+      <p class="tablenote" data-live-checks aria-live="polite"></p>
+      <p class="tablenote">Uses exact c = 299,792,458 m/s and η0 = 376.730 Ω (differs by ~0.06% from textbooks using c = 3×10⁸ m/s).</p>
       <table class="checks">
         <thead><tr><th scope="col">Case</th><th scope="col">Expected</th><th scope="col">Program</th></tr></thead>
         <tbody>
@@ -120,6 +136,7 @@
           <tr><th scope="row">WR-90 at 18&#8239;GHz</th><td class="num">5 modes, ZTE 852&#8239;Ω, ZTM 167&#8239;Ω</td><td>Same</td></tr>
           <tr><th scope="row">WR-90 at 5&#8239;GHz</th><td class="num">Nothing, α about 89&#8239;Np/m</td><td class="num">88.91&#8239;Np/m</td></tr>
           <tr><th scope="row">Square, 20 × 20&#8239;mm</th><td class="num">TE10 = TE01 at 7.495&#8239;GHz</td><td>Same</td></tr>
+          <tr><th scope="row">2:1, 30 × 15&#8239;mm</th><td class="num">TE20 = TE01 at 9.993&#8239;GHz</td><td>Same</td></tr>
         </tbody>
       </table>
     </div>
@@ -163,7 +180,7 @@
         <a href="#checks">Checks</a>
         <a href="#modes">Field explorer</a>
       </nav>
-      <p>ECT 307 Microwave Engineering assignment, IIIT Kota, 2026.</p>
+      <p>ECT 307 Microwave Engineering assignment, IIIT Kota, 2026. By Aayush Mittal (2024KUEC2001), Parijat Biswas (2024KUEC2002), Vidit Kumawat (2024KUEC2009), Kartik Acharya (2024KUEC2040), Neha Chaudhary (2024KUEC2043).</p>
     </div>
   </div>
 </footer>
