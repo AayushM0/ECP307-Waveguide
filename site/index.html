@@ -15,67 +15,22 @@
   <div class="container slab__in">
     <a class="wordmark" href="#main" aria-label="Waveguide analyser, back to top">Waveguide analyser</a>
     <nav class="slab__links" aria-label="Sections">
-      <a href="#modes">Modes</a>
       <a href="#try">Analyser</a>
       <a href="#build">How it works</a>
       <a href="#checks">Checks</a>
+      <a href="#modes">Field explorer</a>
     </nav>
-    <a class="btn btn--line btn--s" href="#try">Run it</a>
+    <a class="btn btn--line btn--s" href="#modes">Field explorer</a>
   </div>
 </header>
 
 <main id="main">
 
-  <section class="hero" aria-labelledby="hero-h">
-    <div class="container hero__grid">
-      <div class="hero__text">
-        <h1 id="hero-h">Which modes fit inside the guide?</h1>
-        <p class="lead">Enter a, b and f to see every mode that propagates.</p>
-        <div class="actions">
-          <a class="btn" href="#try">Try the analyser</a>
-          <a class="btn btn--line" href="#checks">See the checks</a>
-        </div>
-      </div>
-      <figure class="cloud cloud--hero ticks" data-cloud="hero" data-a="22.86" data-b="10.16" data-f="10" data-mode="TE:1:0">
-        <canvas role="img" aria-label="The TE10 electric field travelling along a WR-90 guide at 10 GHz, drawn as points">TE10 field, WR-90, 10 GHz.</canvas>
-        <div class="callout callout--a" data-anchor="field"><span>TE10 cutoff</span><b class="num">6.557<span class="u">&#8239;GHz</span></b></div>
-        <div class="callout callout--b" data-anchor="wall"><span>Guide wavelength</span><b class="num">39.71<span class="u">&#8239;mm</span></b></div>
-        <figcaption><span>WR-90, 22.86 × 10.16&#8239;mm at 10&#8239;GHz. Brightness is the electric field.</span><button class="btn btn--line btn--s" type="button" data-pause>Pause</button></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="sec sec--modes" id="modes" aria-labelledby="modes-h">
-    <div class="container split">
-      <div class="split__text">
-        <h2 id="modes-h">Watch a mode die below cutoff.</h2>
-        <p class="lead">Pick a mode, then slide f across its cutoff.</p>
-        <fieldset class="modes" data-modes>
-          <legend class="visually-hidden">Mode shown in the guide</legend>
-          <label class="mode" data-key="TE:1:0" data-st="prop"><input type="radio" name="mode" value="TE:1:0"><span class="mode__name">TE10<small class="num">fc 6.557&#8239;GHz</small></span><span class="mode__st">Propagating</span><span class="sw" aria-hidden="true"></span></label>
-          <label class="mode" data-key="TE:2:0" data-st="evan"><input type="radio" name="mode" value="TE:2:0" checked><span class="mode__name">TE20<small class="num">fc 13.114&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
-          <label class="mode" data-key="TE:0:1" data-st="evan"><input type="radio" name="mode" value="TE:0:1"><span class="mode__name">TE01<small class="num">fc 14.754&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
-          <label class="mode" data-key="TE:1:1" data-st="evan"><input type="radio" name="mode" value="TE:1:1"><span class="mode__name">TE11<small class="num">fc 16.145&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
-          <label class="mode" data-key="TM:1:1" data-st="evan"><input type="radio" name="mode" value="TM:1:1"><span class="mode__name">TM11<small class="num">fc 16.145&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
-        </fieldset>
-        <div class="freq">
-          <label for="freq">Frequency</label>
-          <input id="freq" name="freq" type="range" min="4" max="20" step="0.1" value="14" aria-describedby="freq-out">
-          <output id="freq-out" class="num" for="freq">14.0<span class="u">&#8239;GHz</span></output>
-        </div>
-      </div>
-      <figure class="cloud cloud--modes ticks" data-cloud="modes" data-a="22.86" data-b="10.16" data-f="14" data-mode="TE:2:0">
-        <canvas role="img" aria-label="The selected mode’s field along a WR-90 guide">Selected mode, WR-90.</canvas>
-        <figcaption><span role="status" data-modes-cap>TE20 at 14.0&#8239;GHz propagates: one wavelength in the guide is 61.2&#8239;mm.</span><button class="btn btn--line btn--s" type="button" data-pause>Pause</button></figcaption>
-      </figure>
-    </div>
-  </section>
-
   <section class="sec sec--try" id="try" aria-labelledby="try-h">
     <div class="container">
       <div class="headrow">
-        <h2 id="try-h">Try any guide.</h2>
-        <p class="lead">Change one value and every table updates.</p>
+        <h1 id="try-h">Rectangular waveguide analyser.</h1>
+        <p class="lead">Enter a, b, f and mode limits to inspect cutoffs, propagation and degeneracies.</p>
       </div>
       <div class="bench">
         <form class="bench__form" data-bench novalidate>
@@ -151,25 +106,28 @@
     </div>
   </section>
 
-  <section class="band" aria-labelledby="run-h">
-    <div class="container band__in">
-      <div class="band__text">
-        <h2 id="run-h">Run it on your own guide.</h2>
-<pre class="cmd"><code>g++ -std=c++17 -O2 main.cpp -o wg
-./wg</code></pre>
-        <a class="btn btn--line" href="#try">Back to the analyser</a>
+  <section class="sec sec--modes" id="modes" aria-labelledby="modes-h">
+    <div class="container split">
+      <div class="split__text">
+        <h2 id="modes-h">Visual appendix: watch a mode die below cutoff.</h2>
+        <p class="lead">Optional 3D field explorer for WR-90. Pick a mode, then slide f across its cutoff.</p>
+        <fieldset class="modes" data-modes>
+          <legend class="visually-hidden">Mode shown in the guide</legend>
+          <label class="mode" data-key="TE:1:0" data-st="prop"><input type="radio" name="mode" value="TE:1:0"><span class="mode__name">TE10<small class="num">fc 6.557&#8239;GHz</small></span><span class="mode__st">Propagating</span><span class="sw" aria-hidden="true"></span></label>
+          <label class="mode" data-key="TE:2:0" data-st="evan"><input type="radio" name="mode" value="TE:2:0" checked><span class="mode__name">TE20<small class="num">fc 13.114&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
+          <label class="mode" data-key="TE:0:1" data-st="evan"><input type="radio" name="mode" value="TE:0:1"><span class="mode__name">TE01<small class="num">fc 14.754&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
+          <label class="mode" data-key="TE:1:1" data-st="evan"><input type="radio" name="mode" value="TE:1:1"><span class="mode__name">TE11<small class="num">fc 16.145&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
+          <label class="mode" data-key="TM:1:1" data-st="evan"><input type="radio" name="mode" value="TM:1:1"><span class="mode__name">TM11<small class="num">fc 16.145&#8239;GHz</small></span><span class="mode__st">Evanescent</span><span class="sw" aria-hidden="true"></span></label>
+        </fieldset>
+        <div class="freq">
+          <label for="freq">Frequency</label>
+          <input id="freq" name="freq" type="range" min="4" max="20" step="0.1" value="14" aria-describedby="freq-out">
+          <output id="freq-out" class="num" for="freq">14.0<span class="u">&#8239;GHz</span></output>
+        </div>
       </div>
-      <figure class="output ticks">
-<pre><code>   #       Mode    m    n      fc (GHz)
-   1       TE10    1    0         6.557
-   2       TE20    2    0        13.114
-   3       TE01    0    1        14.754
-   4       TE11    1    1        16.145
-   5       TM11    1    1        16.145
-
-Dominant mode: TE10, fc = 6.557 GHz
-Total propagating modes: 1 of 24</code></pre>
-        <figcaption>./wg &lt; tests/wr90_10ghz.txt</figcaption>
+      <figure class="cloud cloud--modes ticks" data-cloud="modes" data-a="22.86" data-b="10.16" data-f="14" data-mode="TE:2:0">
+        <canvas role="img" aria-label="The selected mode’s field along a WR-90 guide">Selected mode, WR-90.</canvas>
+        <figcaption><span role="status" data-modes-cap>TE20 at 14.0&#8239;GHz propagates: one wavelength in the guide is 61.2&#8239;mm.</span><button class="btn btn--line btn--s" type="button" data-pause>Pause</button></figcaption>
       </figure>
     </div>
   </section>
@@ -181,12 +139,12 @@ Total propagating modes: 1 of 24</code></pre>
     <p class="mast__word">Waveguide analyser</p>
     <div class="mast__row">
       <nav aria-label="Footer">
-        <a href="#modes">Modes</a>
         <a href="#try">Analyser</a>
         <a href="#build">How it works</a>
         <a href="#checks">Checks</a>
+        <a href="#modes">Field explorer</a>
       </nav>
-      <p>ECT 307 Microwave Engineering assignment, IIIT Kota, 2026. By <span class="fill" data-fill="team">team names to add</span>.</p>
+      <p>ECT 307 Microwave Engineering assignment, IIIT Kota, 2026.</p>
     </div>
   </div>
 </footer>

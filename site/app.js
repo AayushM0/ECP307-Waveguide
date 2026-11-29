@@ -8,13 +8,13 @@
     const t = i / 23, [p, q, u] = t < 0.5 ? [lo, mid, t * 2] : [mid, hi, (t - 0.5) * 2];
     return `oklch(${(p[0] + (q[0] - p[0]) * u).toFixed(1)}% ${(p[1] + (q[1] - p[1]) * u).toFixed(3)} ${(p[2] + (q[2] - p[2]) * u).toFixed(1)})`;
   });
-  const LIME = tok('--color-accent'), RULE = tok('--color-rule-2'), WALL = RAMP[3];
+  const LIME = tok('--color-accent'), RULE = tok('--color-rule-2');
 
   class Cloud {
     constructor(fig) {
       this.fig = fig; this.cv = fig.querySelector('canvas'); this.ctx = this.cv.getContext('2d');
       this.a = +fig.dataset.a; this.b = +fig.dataset.b; this.L = 92;
-      this.f = +fig.dataset.f * 1e9; this.t0 = performance.now(); this.tp = 0;
+      this.f = +fig.dataset.f * 1e9; this.tp = 0;
       this.state = { seen: false, hover: false, focus: false, held: false };
       this.callouts = [...fig.querySelectorAll('[data-anchor]')];
       this.setMode(...fig.dataset.mode.split(':').map((v, i) => (i ? +v : v)));
@@ -47,13 +47,15 @@
       }
       this.walls = [];
       const per = 2 * (a + b);
-      for (let i = 0; i < 4200; i++) {
-        let s = rnd() * per, x, y;
-        if (s < a) { x = s - a / 2; y = -b / 2; } else if ((s -= a) < b) { x = a / 2; y = s - b / 2; } else if ((s -= b) < a) { x = a / 2 - s; y = b / 2; } else { x = -a / 2; y = b / 2 - (s - a); }
-        this.walls.push([x, y, -L / 2 + rnd() * L]);
-      }
+      const perim = (s) => {
+        if (s < a) return [s - a / 2, -b / 2];
+        if ((s -= a) < b) return [a / 2, s - b / 2];
+        if ((s -= b) < a) return [a / 2 - s, b / 2];
+        return [-a / 2, b / 2 - (s - a)];
+      };
+      for (let i = 0; i < 4200; i++) this.walls.push([...perim(rnd() * per), -L / 2 + rnd() * L]);
       for (const [x, y] of [[-a / 2, -b / 2], [a / 2, -b / 2], [a / 2, b / 2], [-a / 2, b / 2]]) for (let i = 0; i < 700; i++) this.walls.push([x, y, -L / 2 + rnd() * L]);
-      for (let i = 0; i < 900; i++) { const s = rnd() * per; const e = rnd() < 0.5 ? -L / 2 : L / 2; let x, y, q = s; if (q < a) { x = q - a / 2; y = -b / 2; } else if ((q -= a) < b) { x = a / 2; y = q - b / 2; } else if ((q -= b) < a) { x = a / 2 - q; y = b / 2; } else { x = -a / 2; y = b / 2 - (q - a); } this.walls.push([x, y, e]); }
+      for (let i = 0; i < 900; i++) this.walls.push([...perim(rnd() * per), rnd() < 0.5 ? -L / 2 : L / 2]);
     }
     resize() {
       const r = this.cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
@@ -146,7 +148,6 @@
   // Analyser
   const form = document.querySelector('[data-bench]');
   const el = (s) => document.querySelector(s);
-  let last;
   function run() {
     const v = ['a', 'b', 'f', 'm', 'n'].map((k) => form.elements[k]);
     const bad = v.filter((i) => !i.checkValidity() || (i.name !== 'm' && i.name !== 'n' && +i.value <= 0) || i.value === '');
@@ -154,14 +155,18 @@
     const err = el('#bench-err');
     if (bad.length) { err.textContent = `Check ${bad.map((i) => i.labels[0].textContent.split(',')[0].split(' (')[0]).join(' and ')}: sizes and f must be above zero, m and n whole numbers from 0 to 12.`; return; }
     if (+v[3].value === 0 && +v[4].value === 0) { err.textContent = 'm max and n max cannot both be 0: no mode exists.'; return; }
-    err.textContent = (+v[1].value > +v[0].value) ? 'b is larger than a, so the dominant mode is TE01, not TE10.' : '';
-    last = WG.analyse(+v[0].value, +v[1].value, +v[2].value, +v[3].value, +v[4].value);
-    el('[data-ladder]').innerHTML = WGV.ladder(last);
-    el('[data-summary]').innerHTML = WGV.summary(last);
-    el('[data-cutoffs]').innerHTML = WGV.cutoffs(last);
-    el('[data-atf]').innerHTML = WGV.atf(last);
-    el('[data-pairs]').innerHTML = WGV.pairs(last);
-    const q = form.elements.find.value.trim(); el('[data-found]').innerHTML = q ? WGV.found(WG.find(last, q)) : '';
+    err.textContent = (+v[1].value > +v[0].value)
+      ? 'b is larger than a, so the dominant mode is TE01, not TE10.'
+      : (+v[0].value === +v[1].value)
+        ? 'a equals b (square guide): TE10 and TE01 are degenerate, so there is no unique dominant mode.'
+        : '';
+    const res = WG.analyse(+v[0].value, +v[1].value, +v[2].value, +v[3].value, +v[4].value);
+    el('[data-ladder]').innerHTML = WGV.ladder(res);
+    el('[data-summary]').innerHTML = WGV.summary(res);
+    el('[data-cutoffs]').innerHTML = WGV.cutoffs(res);
+    el('[data-atf]').innerHTML = WGV.atf(res);
+    el('[data-pairs]').innerHTML = WGV.pairs(res);
+    const q = form.elements.find.value.trim(); el('[data-found]').innerHTML = q ? WGV.found(WG.find(res, q)) : '';
   }
   if (form) {
     let tm; form.addEventListener('input', (e) => { if (e.target.name === 'find') return; form.querySelectorAll('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', 'false')); clearTimeout(tm); tm = setTimeout(run, 120); });

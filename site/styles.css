@@ -73,7 +73,8 @@ html:not(.js) [data-pause] { display: none; }
 /* sections */
 .sec { padding-block: var(--section-gap-s); }
 .sec--modes { padding-top: var(--section-gap); }
-.sec--try { padding-top: var(--section-gap-l); }
+.sec--try { padding-top: var(--space-2xl); }
+.sec--try h1 { font-size: var(--text-section); max-width: 24ch; }
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: start; }
 .split__text h2 { max-width: 12ch; }
 .split__text .lead { margin-top: var(--space-md); }
@@ -173,21 +174,11 @@ tr.is-prop th { color: var(--color-accent); }
 .checks th[scope="row"] { width: 30%; }
 .checks td:last-child { color: var(--color-ink); }
 
-/* close band */
-.band { background: var(--color-paper-2); color: var(--color-ink); padding-block: var(--section-gap-s); margin-top: var(--section-gap-s); border-block: var(--rule-hair) solid var(--color-rule); }
-.band__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: center; }
-.band__text { display: grid; gap: var(--space-lg); justify-items: start; }
-.band pre { margin: 0; overflow-x: auto; font: 400 var(--text-md)/1.7 var(--font-mono); color: var(--color-ink-2); tab-size: 4; }
-.band .cmd { width: 100%; padding: var(--space-md) var(--space-lg); background: var(--color-paper); border-radius: var(--radius-card); color: var(--color-ink); }
-.output { margin: 0; padding: var(--space-xl); background: var(--color-paper); }
-.output figcaption { margin-top: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
-
 /* footer: mast */
 .mast { padding-block: var(--space-3xl) var(--space-2xl); }
 .mast__word { font: var(--display-weight) clamp(3rem, 8vw, 8rem)/0.95 var(--font-display); font-variation-settings: "SHRP" 100; letter-spacing: var(--tracking-display); color: var(--color-ink); overflow-wrap: break-word; min-width: 0; }
 .mast__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-lg); margin-top: var(--space-2xl); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
 .mast nav { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
-.fill { padding: 0 0.25em; border: 1px dashed var(--color-muted); border-radius: 3px; color: var(--color-muted); }
 
 /* narrow */
 @media (max-width: 60rem) {

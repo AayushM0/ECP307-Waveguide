@@ -43,7 +43,6 @@
   }
 
   function lowb(ms, x) { let l = 0, r = ms.length; while (l < r) { const m = (l + r) >> 1; if (ms[m].fc < x) l = m + 1; else r = m; } return l; }
-  function upb(ms, x) { let l = 0, r = ms.length; while (l < r) { const m = (l + r) >> 1; if (ms[m].fc <= x) l = m + 1; else r = m; } return l; }
   const propagating = (ms, f) => lowb(ms, f * (1 - 1e-9));
 
   function groups(ms, rel, ab) {
@@ -94,5 +93,5 @@
     return Math.hypot(ex, ey);
   }
 
-  root.WG = { C0, ETA, analyse, find, at, lowb, upb, label, field, generate, mergeSort };
+  root.WG = { C0, analyse, find, at, field };
 })(typeof window !== 'undefined' ? window : globalThis);
